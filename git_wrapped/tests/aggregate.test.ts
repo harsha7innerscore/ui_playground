@@ -1,0 +1,113 @@
+import { describe, expect, it } from "vitest";
+import { aggregate, longestStreak } from "@/lib/aggregate";
+import { pickPersona } from "@/lib/personas";
+import { defaultYear, isValidUsername, parseYear } from "@/lib/dates";
+import { mockContributions } from "@/lib/mock";
+import type { RawContributions } from "@/lib/types";
+
+const day = (date: string, count: number) => ({ date, count });
+
+function base(over: Partial<RawContributions> = {}): RawContributions {
+  return {
+    user: { login: "octo", name: null, avatarUrl: "" },
+    year: 2025,
+    totals: { commits: 10, pullRequests: 2, reviews: 3, restricted: 0 },
+    calendar: [day("2025-01-01", 3), day("2025-01-02", 4), day("2025-01-04", 3)],
+    commitsByRepo: [{ repo: "a/b", count: 7 }, { repo: "a/c", count: 3 }],
+    pullRequests: [
+      { title: "small", url: "u1", repo: "a/b", state: "MERGED", createdAt: "2025-01-01T00:00:00Z", mergedAt: "2025-01-01T04:00:00Z", additions: 10, deletions: 2 },
+      { title: "big", url: "u2", repo: "a/b", state: "CLOSED", createdAt: "2025-01-02T00:00:00Z", mergedAt: null, additions: 900, deletions: 100 },
+    ],
+    reviews: [
+      { state: "APPROVED", repo: "a/b", prAuthor: "friend" },
+      { state: "APPROVED", repo: "a/b", prAuthor: "friend" },
+      { state: "CHANGES_REQUESTED", repo: "a/c", prAuthor: "other" },
+    ],
+    ...over,
+  };
+}
+
+describe("longestStreak", () => {
+  it("counts consecutive active days only", () => {
+    expect(longestStreak([day("2025-01-01", 1), day("2025-01-02", 1), day("2025-01-03", 0), day("2025-01-04", 1)])).toBe(2);
+  });
+  it("is zero for empty", () => expect(longestStreak([])).toBe(0));
+});
+
+describe("aggregate", () => {
+  const d = aggregate(base());
+  it("uses API totals", () => {
+    expect(d.commits.total).toBe(10);
+    expect(d.pullRequests.total).toBe(2);
+    expect(d.reviews.total).toBe(3);
+  });
+  it("finds busiest day, streak, weekday split", () => {
+    expect(d.commits.busiestDay).toEqual({ date: "2025-01-02", count: 4 });
+    expect(d.commits.longestStreak).toBe(2);
+    expect(d.commits.byWeekday.reduce((a, b) => a + b, 0)).toBe(10);
+  });
+  it("computes PR merge stats and largest", () => {
+    expect(d.pullRequests.mergeRate).toBe(0.5);
+    expect(d.pullRequests.medianHoursToMerge).toBe(4);
+    expect(d.pullRequests.largest?.title).toBe("big");
+    expect(d.pullRequests.largest?.lines).toBe(1000);
+  });
+  it("splits reviews and ignores self as reviewee", () => {
+    expect(d.reviews.approved).toBe(2);
+    expect(d.reviews.changesRequested).toBe(1);
+    expect(d.reviews.commented).toBe(0);
+    expect(d.reviews.topReviewee).toEqual({ login: "friend", count: 2 });
+  });
+  it("ranks top repos by combined activity", () => {
+    expect(d.topRepos[0].repo).toBe("a/b");
+  });
+  it("flags approximate when detail is truncated", () => {
+    expect(aggregate(base({ totals: { commits: 10, pullRequests: 900, reviews: 3, restricted: 0 } })).approximate).toBe(true);
+  });
+  it("handles zero activity", () => {
+    const z = aggregate(base({ totals: { commits: 0, pullRequests: 0, reviews: 0, restricted: 0 }, calendar: [], commitsByRepo: [], pullRequests: [], reviews: [] }));
+    expect(z.commits.busiestDay).toBeNull();
+    expect(z.pullRequests.largest).toBeNull();
+    expect(z.persona.id).toBe("steady-builder");
+  });
+});
+
+describe("pickPersona", () => {
+  const mk = (o: Record<string, unknown>) => {
+    const d = aggregate(base());
+    return pickPersona({
+      commits: { ...d.commits, ...(o.commits as object) },
+      pullRequests: { ...d.pullRequests, ...(o.pullRequests as object) },
+      reviews: { ...d.reviews, ...(o.reviews as object) },
+    });
+  };
+  it("reviewer when reviews dominate", () => expect(mk({ commits: { total: 100 }, reviews: { total: 80 } }).id).toBe("reviewer"));
+  it("shipper on high merge rate and volume", () => expect(mk({ pullRequests: { total: 120, mergeRate: 0.95 } }).id).toBe("shipper"));
+  it("marathoner on long streak", () => expect(mk({ commits: { longestStreak: 75 } }).id).toBe("marathoner"));
+  it("weekend warrior", () => expect(mk({ commits: { byWeekday: [60, 5, 5, 5, 5, 5, 60], weekendShare: 0.8 } }).id).toBe("weekend-warrior"));
+  it("sprinter", () => expect(mk({ commits: { total: 300, byMonth: [150, 120, 5, 5, 5, 5, 5, 5, 0, 0, 0, 0] } }).id).toBe("sprinter"));
+});
+
+describe("dates", () => {
+  it("defaults to previous year in Jan/Feb", () => {
+    expect(defaultYear(new Date("2026-01-15T00:00:00Z"))).toBe(2025);
+    expect(defaultYear(new Date("2026-12-28T00:00:00Z"))).toBe(2026);
+  });
+  it("validates usernames", () => {
+    expect(isValidUsername("octocat")).toBe(true);
+    expect(isValidUsername("-bad")).toBe(false);
+    expect(isValidUsername("a b")).toBe(false);
+  });
+  it("parses years", () => {
+    expect(parseYear("1999")).toBeNull();
+    expect(parseYear("abc")).toBeNull();
+    expect(parseYear("2024")).toBe(2024);
+  });
+});
+
+describe("mock", () => {
+  it("is deterministic per user/year", () => {
+    expect(mockContributions("x", 2024).totals).toEqual(mockContributions("x", 2024).totals);
+    expect(mockContributions("x", 2024).totals).not.toEqual(mockContributions("y", 2024).totals);
+  });
+});
