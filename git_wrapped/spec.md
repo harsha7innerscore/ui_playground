@@ -208,18 +208,16 @@ All versions to be verified against Node 18 before install.
 
 ---
 
-## 11. Milestones
+## 11. Milestones (v1)
 
-| M | Scope | Done when |
-|---|---|---|
-| M0 | Project scaffold, `claude.md`, Node 18 verified | `npm run dev` serves landing page |
-| M1 | GitHub data layer: totals for commits, PRs, reviews | API route returns valid JSON for a known user |
-| M2 | Aggregation: streaks, splits, merge rate, personas | Unit tests pass on fixtures |
-| M3 | Story UI: landing + cards 1-9 | Full flow works at 1440px and 390px |
-| M4 | Summary card + share image + link unfurl | OG image renders, PNG download works |
-| M5 | Edge cases, a11y pass, design review | design-review agent signs off |
-
----
+| M | Scope | Status | Done when |
+|---|---|---|---|
+| M0 | Project scaffold, `claude.md`, Node 18 verified | Done | `npm run dev` serves landing page |
+| M1 | GitHub data layer: totals for commits, PRs, reviews | Done (verified on demo data only) | API route returns valid JSON for a known user |
+| M2 | Aggregation: streaks, splits, merge rate, personas | Done | Unit tests pass on fixtures |
+| M3 | Story UI: landing + cards 1-9 | Done | Full flow works at 1440px and 390px |
+| M4 | Summary card + share image + link unfurl | Done (share image uses regular-weight font) | OG image renders, PNG download works |
+| M5 | Edge cases, a11y pass, design review | Partial: edge-case states done; Lighthouse run, Playwright test, design-review agent pending | design-review agent signs off |
 
 ## 12. Success Criteria (v1)
 
@@ -246,3 +244,80 @@ Deviations and decisions made while building:
 | Routes | `/` landing, `/u/[user]?year=` story, `/api/wrapped`, `/api/card?format=story|og` |
 | Share image | `next/og`; default font only (regular weight). Bundle a bold font to match the in-app look |
 | Not yet done | Playwright flow test, Lighthouse run, share-image bold font, production cache |
+
+---
+
+## 14. Roadmap (post-v1)
+
+Legend: `[x]` done, `[ ]` not done. Goals are ordered by priority.
+
+### Goal 1: Include organization repositories `[ ]`
+
+**Problem.** Only repositories the user owns show up in the totals and breakdowns. Commits, PRs and reviews in organization repositories are missing.
+
+**Likely causes** (hypotheses, not yet confirmed because no real token has been tested):
+- Fine-grained token with the user as resource owner cannot see organization repositories. The token must be owned by, or granted access to, each organization.
+- Organization enforces SAML SSO and the token is not authorized for it. GitHub then silently omits that organization's data.
+- Organization has a third-party/OAuth app access policy that blocks the token.
+- `contributionsCollection` only counts commits on the default branch (or `gh-pages`) made with an email linked to the account. This is a GitHub rule and cannot be worked around via GraphQL.
+- `commitContributionsByRepository(maxRepositories: 100)` truncates users active in many repos.
+
+**Plan.**
+- [ ] Reproduce with a real token on an account that belongs to an organization. Record which of the causes above applies.
+- [ ] Document the required token type. Candidate: classic token with `read:user` and `read:org` (add `repo` only if private organization repositories are wanted), SSO-authorized per organization.
+- [ ] Add OAuth sign-in (GitHub App or OAuth App) so each visitor grants access to their own organizations. This replaces the shared server token for anyone who signs in. Needed for organization and private data. Supersedes open question 2.
+- [ ] Query `user.organizations` and surface which organizations are included. Show an "Organizations" breakdown: commits, PRs, reviews per organization.
+- [ ] Remove the 100-repo cap: paginate or split by date window when `commitContributionsByRepository` hits the limit.
+- [ ] Add a UI notice when an organization is hidden by SSO or policy, with a link to authorize it.
+- [ ] Tests: aggregation across personal plus organization repos using fixtures.
+
+**Acceptance.** For a user with organization activity, totals match the GitHub profile contribution counts for the same year, and the top-repos card includes organization repositories.
+
+### Goal 2: Funkier, more playful UI with music and animation `[ ]`
+
+- [ ] Visual refresh: bolder type, stickers/emoji accents, sticker-style badges, wobbly shapes, per-card illustration.
+- [ ] Richer animation: confetti on key numbers, number roll/slot-machine counters, parallax backgrounds, animated transitions between cards, auto-advance mode (opt-in).
+- [ ] Background music with a mute toggle. Muted by default until the user interacts (browser autoplay rules); remembers choice in `localStorage`. Use royalty-free or self-generated tracks (Web Audio) so licensing is clean. Per-card sound cues (whoosh, ding on count-up end).
+- [ ] Haptics on mobile where supported.
+- [ ] Respect `prefers-reduced-motion` and keep audio off for users who prefer reduced motion.
+- [ ] Bundle a bold font for the share image so it matches the in-app look.
+- [ ] Design-review agent pass at 1440px, 768px, 390px.
+
+### Goal 3: Month-wise data and deeper insights `[ ]`
+
+- [ ] Month-by-month view: commits, PRs, reviews per month (stacked chart), best and quietest month.
+- [ ] Heatmap of the full contribution calendar (GitHub-style), animated reveal.
+- [ ] Time-of-day and day-of-week insights. Needs commit timestamps via REST `/commits` sampling (open question 1).
+- [ ] Languages used (from repository `languages`), top language per month.
+- [ ] Lines added/deleted, files touched, net code change.
+- [ ] Collaboration: most frequent collaborators, co-authored commits, review turnaround time.
+- [ ] Issues opened/closed, stars received, repos created.
+- [ ] Streaks: current streak, longest streak with dates, longest gap.
+- [ ] Year-over-year comparison when the previous year is available.
+- [ ] Fun facts card: "your busiest hour", "your longest PR", "commits per working day".
+
+### Goal 4: Developer profiles and tiers `[ ]`
+
+Internal profile system that names a user's level from their numbers. Tiers are config-driven (one file, like persona thresholds).
+
+- [ ] Tier ladder by yearly commits (draft, all tunable):
+
+| Tier | Yearly commits |
+|---|---|
+| Seedling | < 100 |
+| Contributor | 100 to 499 |
+| Builder | 500 to 1,499 |
+| God Mode | 1,500 or more |
+
+- [ ] Extend tiers with PR and review volume (a composite score) so reviewers and shippers can also reach top tiers.
+- [ ] Tier card in the story: badge art, tier name, "next tier in N commits" progress bar.
+- [ ] Tier shown on summary card and share image.
+- [ ] Keep the existing persona (style of work) separate from the tier (volume of work). Both appear.
+- [ ] Tests for tier boundaries.
+- [ ] Decide: tiers are fun labels, not a measure of skill. Copy must make that clear.
+
+### Cross-cutting
+- [ ] Playwright flow test.
+- [ ] Lighthouse a11y score of 95 or higher.
+- [ ] Production cache (KV) in place of in-memory.
+- [ ] Verify all numbers against real GitHub profile counts.
