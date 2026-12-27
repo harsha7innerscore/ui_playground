@@ -3,15 +3,21 @@
 Spotify Wrapped for GitHub usernames. Focus metrics: commits, pull requests, reviews. Full details in `spec.md`.
 
 ## Status
-Spec phase. No code yet.
+v1 built per `spec.md` (see section 13 for deviations).
 
 ## Tech Stack (proposed, see spec.md section 7)
 - Node.js 18.20.4 (downgrade deps, never upgrade Node)
 - Next.js 14 App Router, TypeScript strict, Tailwind 3, Framer Motion
-- `@octokit/graphql` server-side only; token never reaches client
+- Plain `fetch` to GitHub GraphQL, server-side only; token never reaches client
 
 ## Dev Commands
-TBD after scaffold (M0).
+```bash
+npm install
+npm run dev        # http://localhost:3100
+npm test           # vitest, aggregation + persona logic
+npm run typecheck && npm run lint
+```
+Set `GITHUB_TOKEN` in `.env.local` for real data. Without it the app serves deterministic demo data.
 
 ## Standards
 - Aggregation logic pure + unit tested (Vitest)

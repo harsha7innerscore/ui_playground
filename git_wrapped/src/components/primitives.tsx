@@ -38,7 +38,7 @@ export function CardFrame({ theme, eyebrow, title, children }: { theme: Theme; e
 
 export function BigNumber({ value, active, theme, label }: { value: number; active: boolean; theme: Theme; label: string }) {
   const n = useCountUp(value, active);
-  const size = value >= 100000 ? "26cqw" : value >= 10000 ? "31cqw" : "38cqw";
+  const size = `${Math.min(38, 84 / (nf.format(value).length * 0.6))}cqw`;
   return (
     <div>
       <span className="sr-only">{`${nf.format(value)} ${label}`}</span>

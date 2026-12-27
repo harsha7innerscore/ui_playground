@@ -2,7 +2,7 @@
 
 Spotify Wrapped, for GitHub. User enters a GitHub username, gets a swipeable, shareable story of their year in code.
 
-Status: **Draft v0.1 (spec only, no code yet)**
+Status: **v0.2: v1 implemented. See section 13 for deviations from this spec.**
 
 ---
 
@@ -227,3 +227,22 @@ All versions to be verified against Node 18 before install.
 - Lighthouse a11y score >= 95 on landing and story views.
 - Correct totals: commits, PRs, reviews match the GitHub profile contribution counts for the same year.
 - Share image renders correctly in X and LinkedIn previews.
+
+---
+
+## 13. Implementation Notes (v1 build)
+
+Deviations and decisions made while building:
+
+| Topic | Decision |
+|---|---|
+| Framework | Next.js 14.2 App Router, runs in the browser; works on Node 18.17+ (`.nvmrc` pins 18.20.4) |
+| GitHub client | Plain `fetch` to GraphQL instead of `@octokit/graphql` (fewer deps) |
+| Hour-of-day (Q1) | Skipped. Night Owl persona replaced by **Weekend Warrior** (from contribution calendar) |
+| Rhythm chart | Weekday/month charts use total contribution calendar counts (includes PRs, reviews, issues), labelled "contributions" |
+| Auth (Q2) | Public-only. Server-side `GITHUB_TOKEN`; no OAuth |
+| Demo mode | With no `GITHUB_TOKEN`, deterministic generated data is returned and flagged "Demo data" |
+| Cache | In-memory 24h with stale-on-rate-limit. Swap for KV in production (serverless instances do not share memory) |
+| Routes | `/` landing, `/u/[user]?year=` story, `/api/wrapped`, `/api/card?format=story|og` |
+| Share image | `next/og`; default font only (regular weight). Bundle a bold font to match the in-app look |
+| Not yet done | Playwright flow test, Lighthouse run, share-image bold font, production cache |
