@@ -1,0 +1,27 @@
+export const CONFIG = {
+  cacheTtlMs: 24 * 60 * 60 * 1000,
+  maxDetailNodes: 500,
+  pageSize: 100,
+  persona: {
+    reviewerMinReviews: 20,
+    reviewerToCommitRatio: 0.5,
+    shipperMinPrs: 50,
+    shipperMergeRate: 0.85,
+    marathonerStreak: 60,
+    weekendShare: 0.3,
+    weekendMinContributions: 50,
+    sprinterTopMonthsShare: 0.5,
+    sprinterMinCommits: 50,
+  },
+  vibe: {
+    commitStreak: 30,
+    mergeMachineRate: 0.9,
+    bigPrLines: 500,
+    smallPrLines: 100,
+    gatekeeperShare: 0.2,
+    rubberStampShare: 0.9,
+    mentorShare: 0.4,
+    minForVibe: 10,
+  },
+  minYear: 2008,
+} as const;
