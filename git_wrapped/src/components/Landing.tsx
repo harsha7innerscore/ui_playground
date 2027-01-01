@@ -88,7 +88,7 @@ export function Landing({ initialYear, maxYear }: { initialYear: number; maxYear
               </div>
               {error && <p id="username-error" role="alert" className="mt-3 text-sm text-rose-300">{error}</p>}
             </form>
-            <p className="mt-4 text-sm text-white/60">Public activity only. Try <button type="button" className="underline underline-offset-2" onClick={() => setUser("octocat")}>octocat</button>.</p>
+            <p className="mt-4 text-sm text-white/60">Private work counts only if this app has access to it. Try <button type="button" className="underline underline-offset-2" onClick={() => setUser("octocat")}>octocat</button>.</p>
           </div>
 
           <div aria-hidden className="relative mx-auto hidden h-[30rem] w-full max-w-sm md:block">
