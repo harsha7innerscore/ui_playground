@@ -3,6 +3,7 @@
 import { MONTHS, WEEKDAYS } from "@/lib/dates";
 import { formatDate, formatHours, nf, pct } from "@/lib/format";
 import type { WrappedData } from "@/lib/types";
+import { SummaryCard } from "./SummaryCard";
 import { BigNumber, Bars, CardFrame, Chip, Reveal, Stat } from "./primitives";
 import { THEMES, type Theme, type ThemeKey } from "./themes";
 
@@ -10,7 +11,7 @@ export interface CardDef {
   id: string;
   title: string;
   theme: ThemeKey;
-  render: (ctx: { data: WrappedData; active: boolean; theme: Theme; actions: React.ReactNode }) => React.ReactNode;
+  render: (ctx: { data: WrappedData; theme: Theme; actions: React.ReactNode }) => React.ReactNode;
 }
 
 const VIBE_BLURB: Record<string, string> = {
@@ -22,6 +23,15 @@ const VIBE_BLURB: Record<string, string> = {
 };
 
 const short = (repo: string) => repo.split("/")[1] ?? repo;
+
+function PartialNote({ data, theme }: { data: WrappedData; theme: Theme }) {
+  if (data.demo || data.privateNotice.restricted === 0) return null;
+  return (
+    <p className="text-[3.2cqw] font-medium" style={{ color: theme.muted }}>
+      Partial count: {nf.format(data.privateNotice.restricted)} private contributions aren&apos;t included.
+    </p>
+  );
+}
 
 function commitsTagline(d: WrappedData): string {
   if (d.commits.total < 10) return "Every big streak starts with a few small steps.";
@@ -45,6 +55,7 @@ export function buildCards(data: WrappedData): CardDef[] {
         <Reveal delay={0.25}>
           <p className="text-[5.4cqw] font-bold">@{d.user.login}</p>
           <p className="num mt-[2cqw] text-[19cqw]">Your {d.year} in code.</p>
+          <p className="mt-[3cqw] text-[5cqw] font-extrabold">{nf.format(d.contributions)} contributions</p>
         </Reveal>
         <Reveal delay={0.45}>
           <p className="text-[4.6cqw] font-medium" style={{ color: theme.muted }}>Commits. Pull requests. Reviews. Let&apos;s see how it went.</p>
@@ -63,11 +74,12 @@ export function buildCards(data: WrappedData): CardDef[] {
     id: "commits",
     title: "Commits",
     theme: "commits",
-    render: ({ theme, active, data: d }) => (
+    render: ({ theme, data: d }) => (
       <CardFrame theme={theme} eyebrow="Commits" title={`${nf.format(d.commits.total)} commits`}>
-        <BigNumber value={d.commits.total} active={active} theme={theme} label={`commits in ${d.year}`} />
+        <BigNumber value={d.commits.total} theme={theme} label={`commits in ${d.year}`} />
         <Reveal delay={0.5}><p className="text-[5.2cqw] font-semibold leading-snug">{commitsTagline(d)}</p></Reveal>
         <Reveal delay={0.7}><Chip theme={theme}>{d.commits.vibe}</Chip></Reveal>
+        <PartialNote data={d} theme={theme} />
       </CardFrame>
     ),
   });
@@ -106,14 +118,15 @@ export function buildCards(data: WrappedData): CardDef[] {
       id: "prs",
       title: "Pull requests",
       theme: "prs",
-      render: ({ theme, active, data: d }) => (
+      render: ({ theme, data: d }) => (
         <CardFrame theme={theme} eyebrow="Pull requests" title={`${nf.format(d.pullRequests.total)} pull requests`}>
-          <BigNumber value={d.pullRequests.total} active={active} theme={theme} label="pull requests opened" />
+          <BigNumber value={d.pullRequests.total} theme={theme} label="pull requests opened" />
           <div className="grid grid-cols-2 gap-[5cqw]">
             <Stat theme={theme} delay={0.5} label="Merged" value={pct(d.pullRequests.mergeRate)} />
             <Stat theme={theme} delay={0.6} label="Median time to merge" value={formatHours(d.pullRequests.medianHoursToMerge)} />
           </div>
           <Reveal delay={0.8}><Chip theme={theme}>{d.pullRequests.vibe}</Chip></Reveal>
+          <PartialNote data={d} theme={theme} />
           {d.approximate && <p className="text-[3.2cqw] font-medium" style={{ color: theme.muted }}>Details based on a sample of your most recent PRs.</p>}
         </CardFrame>
       ),
@@ -125,9 +138,9 @@ export function buildCards(data: WrappedData): CardDef[] {
         id: "biggest",
         title: "Biggest PR",
         theme: "biggest",
-        render: ({ theme, active }) => (
+        render: ({ theme }) => (
           <CardFrame theme={theme} eyebrow="Biggest pull request" title="Your biggest pull request">
-            <BigNumber value={big.lines} active={active} theme={theme} label="lines changed" />
+            <BigNumber value={big.lines} theme={theme} label="lines changed" />
             <Reveal delay={0.5}>
               <p className="text-[6cqw] font-extrabold leading-tight tracking-tight">&ldquo;{big.title}&rdquo;</p>
               <p className="mt-[2cqw] text-[4.2cqw] font-semibold" style={{ color: theme.muted }}>{big.repo}</p>
@@ -143,7 +156,7 @@ export function buildCards(data: WrappedData): CardDef[] {
       id: "reviews",
       title: "Reviews",
       theme: "reviews",
-      render: ({ theme, active, data: d }) => {
+      render: ({ theme, data: d }) => {
         const r = d.reviews;
         const parts = [
           { k: "Approved", v: r.approved, o: 1 },
@@ -152,7 +165,7 @@ export function buildCards(data: WrappedData): CardDef[] {
         ];
         return (
           <CardFrame theme={theme} eyebrow="Reviews" title={`${nf.format(r.total)} reviews`}>
-            <BigNumber value={r.total} active={active} theme={theme} label="reviews submitted" />
+            <BigNumber value={r.total} theme={theme} label="reviews submitted" />
             <Reveal delay={0.5}>
               <div role="img" aria-label={parts.map((p) => `${p.k} ${p.v}`).join(", ")}>
                 <div className="flex h-[6cqw] overflow-hidden rounded-full" style={{ background: theme.track }} aria-hidden>
@@ -170,6 +183,7 @@ export function buildCards(data: WrappedData): CardDef[] {
               </div>
             </Reveal>
             <Reveal delay={0.7}><p className="text-[4.6cqw] font-semibold">That&apos;s {r.perPr} review{r.perPr === 1 ? "" : "s"} for every PR you opened.</p></Reveal>
+            <PartialNote data={d} theme={theme} />
           </CardFrame>
         );
       },
@@ -223,6 +237,37 @@ export function buildCards(data: WrappedData): CardDef[] {
     });
   }
 
+  if (data.languages.length > 0) {
+    cards.push({
+      id: "languages",
+      title: "Languages",
+      theme: "languages",
+      render: ({ theme, data: d }) => (
+        <CardFrame theme={theme} eyebrow="Languages" title="Your coding languages">
+          <Reveal delay={0.1}>
+            <p className="num text-[15cqw]" style={{ lineHeight: 0.95 }}>{d.languages[0].name}</p>
+            <p className="mt-[2cqw] text-[4.6cqw] font-semibold" style={{ color: theme.muted }}>was your main language</p>
+          </Reveal>
+          <ul className="grid gap-[4cqw]">
+            {d.languages.map((l, i) => (
+              <li key={l.name}>
+                <Reveal delay={0.25 + i * 0.1}>
+                  <div className="flex items-baseline justify-between text-[4.4cqw] font-bold">
+                    <span>{l.name}</span>
+                    <span className="num text-[5.4cqw]">{pct(l.share)}</span>
+                  </div>
+                  <div aria-hidden className="mt-[1.5cqw] h-[3cqw] overflow-hidden rounded-full" style={{ background: theme.track }}>
+                    <div className="grow-x h-full rounded-full" style={{ width: `${Math.max(2, l.share * 100)}%`, background: l.color, animationDelay: `${0.35 + i * 0.1}s` }} />
+                  </div>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        </CardFrame>
+      ),
+    });
+  }
+
   cards.push({
     id: "persona",
     title: "Persona",
@@ -249,31 +294,7 @@ export function buildCards(data: WrappedData): CardDef[] {
     id: "summary",
     title: "Summary",
     theme: "summary",
-    render: ({ theme, data: d, actions }) => (
-      <CardFrame theme={theme} eyebrow={`Git Wrapped ${d.year}`} title="Summary">
-        <Reveal delay={0.1}>
-          <div className="flex items-center gap-[4cqw]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={d.user.avatarUrl} alt="" width={96} height={96} className="h-[16cqw] w-[16cqw] rounded-full border-[0.8cqw] border-white/80 object-cover" />
-            <div>
-              <p className="text-[5.4cqw] font-extrabold">@{d.user.login}</p>
-              <p className="text-[4cqw] font-semibold" style={{ color: "#a3e635" }}>{d.persona.label}</p>
-            </div>
-          </div>
-        </Reveal>
-        <div className="grid gap-[4cqw]">
-          {[["Commits", d.commits.total], ["Pull requests", d.pullRequests.total], ["Reviews", d.reviews.total]].map(([k, v], i) => (
-            <Reveal key={k} delay={0.25 + i * 0.12}>
-              <div className="flex items-baseline justify-between border-b border-white/15 pb-[3cqw]">
-                <span className="text-[4.6cqw] font-semibold" style={{ color: theme.muted }}>{k}</span>
-                <span className="num text-[15cqw]" style={{ color: "#a3e635" }}>{nf.format(v as number)}</span>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-        <div className="relative z-20">{actions}</div>
-      </CardFrame>
-    ),
+    render: (props) => <SummaryCard {...props} />,
   });
 
   return cards;

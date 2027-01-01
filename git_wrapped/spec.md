@@ -273,13 +273,13 @@ Legend: `[x]` done, `[ ]` not done. Goals are ordered by priority.
 
 **Acceptance.** For a user with organization activity, totals match the GitHub profile contribution counts for the same year, and the top-repos card includes organization repositories.
 
-### Goal 2: Funkier, more playful UI with music and animation `[ ]`
+### Goal 2: Funkier, more playful UI with music and animation `[ ]` (partly done)
 
-- [ ] Visual refresh: bolder type, stickers/emoji accents, sticker-style badges, wobbly shapes, per-card illustration.
-- [ ] Richer animation: confetti on key numbers, number roll/slot-machine counters, parallax backgrounds, animated transitions between cards, auto-advance mode (opt-in).
-- [ ] Background music with a mute toggle. Muted by default until the user interacts (browser autoplay rules); remembers choice in `localStorage`. Use royalty-free or self-generated tracks (Web Audio) so licensing is clean. Per-card sound cues (whoosh, ding on count-up end).
-- [ ] Haptics on mobile where supported.
-- [ ] Respect `prefers-reduced-motion` and keep audio off for users who prefer reduced motion.
+- [x] Visual refresh: bolder type, stickers/emoji accents, sticker-style badges, wobbly shapes, per-card illustration. (wobbly badges; sticker bursts and tape were tried and removed; no per-card illustration)
+- [x] Richer animation: confetti on key numbers, number roll/slot-machine counters, parallax backgrounds, animated transitions between cards, auto-advance mode (opt-in). (confetti, rolling numbers, drifting colour, card transitions, opt-in auto-play)
+- [x] Background music with a mute toggle. Muted by default until the user interacts (browser autoplay rules); remembers choice in `localStorage`. Use royalty-free or self-generated tracks (Web Audio) so licensing is clean. Per-card sound cues (whoosh, ding on count-up end). (synthesised in `src/lib/soundtrack.ts`; on by default, starts at first tap or key)
+- [x] Haptics on mobile where supported.
+- [x] Respect `prefers-reduced-motion` and keep audio off for users who prefer reduced motion.
 - [ ] Bundle a bold font for the share image so it matches the in-app look.
 - [ ] Design-review agent pass at 1440px, 768px, 390px.
 

@@ -44,8 +44,14 @@ export function mockContributions(login: string, year: number): RawContributions
   const prTotal = Math.round(activity * 0.09);
   const reviewTotal = Math.round(activity * (0.05 + r() * 0.12));
 
+  const stack = [
+    { name: "TypeScript", color: "#3178c6" },
+    { name: "JavaScript", color: "#f1e05a" },
+    { name: "Python", color: "#3572A5" },
+    { name: "Go", color: "#00ADD8" },
+  ];
   const commitsByRepo = repos
-    .map((repo) => ({ repo, count: Math.round(r() * r() * commits * 0.6) }))
+    .map((repo) => ({ repo, count: Math.round(r() * r() * commits * 0.6), languages: [{ ...pick(stack), size: 7 }, { ...pick(stack), size: 3 }] }))
     .filter((c) => c.count > 0);
 
   const pullRequests: RawPullRequest[] = Array.from({ length: Math.min(prTotal, 500) }, () => {
@@ -72,7 +78,7 @@ export function mockContributions(login: string, year: number): RawContributions
   return {
     user: { login, name: null, avatarUrl: `https://github.com/${encodeURIComponent(login)}.png?size=240` },
     year,
-    totals: { commits, pullRequests: prTotal, reviews: reviewTotal, restricted: Math.round(r() * 300) },
+    totals: { contributions: activity, commits, pullRequests: prTotal, reviews: reviewTotal, restricted: Math.round(r() * 300) },
     calendar,
     commitsByRepo,
     pullRequests,

@@ -19,12 +19,12 @@ export function SummaryActions({ data, onReplay }: { data: WrappedData; onReplay
     }
   }
 
-  const btn = "grid h-[12cqw] place-items-center rounded-[3.5cqw] px-[3cqw] text-[3.8cqw] font-extrabold transition active:scale-[0.97]";
+  const btn = "grid h-[10cqw] place-items-center rounded-[3.5cqw] px-[3cqw] text-[3.8cqw] font-extrabold transition active:scale-[0.97]";
   const primary = `${btn} bg-[#a3e635] text-[#0a0a0a]`;
   const secondary = `${btn} bg-white/15 text-white hover:bg-white/25`;
 
   return (
-    <div className="grid gap-[2.5cqw]">
+    <div className="grid gap-[2cqw]">
       <a className={primary} href={`/api/card?${q}&format=story&download=1`} download>Download image</a>
       <div className="grid grid-cols-3 gap-[2.5cqw]">
         <button type="button" className={secondary} onClick={copy}>{copied ? "Copied!" : "Copy link"}</button>

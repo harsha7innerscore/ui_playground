@@ -17,7 +17,16 @@ npm run dev        # http://localhost:3100
 npm test           # vitest, aggregation + persona logic
 npm run typecheck && npm run lint
 ```
-Set `GITHUB_TOKEN` in `.env.local` for real data. Without it the app serves deterministic demo data.
+Set `GITHUB_TOKEN` in `.env.local` for real data. Without it the app serves deterministic demo data. Organization and private work needs a classic token (see `.env.example`).
+
+## Task Management & Git Integration
+When todos created:
+1. After each todo completed, commit immediately
+2. Use completed todo text as commit message
+3. Follow conventional commit format when appropriate
+4. Atomic commits for clean history
+5. NEVER batch multiple completed todos before committing — commit after each
+6. One todo = one commit, however many files it changes. Example: a component style update that edits two files is a single commit with both files
 
 ## Standards
 - Aggregation logic pure + unit tested (Vitest)

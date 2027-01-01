@@ -1,3 +1,4 @@
+import { topLanguages } from "./languages";
 import { commitVibe, pickPersona, prVibe, reviewVibe } from "./personas";
 import type { RawContributions, TopRepo, WrappedData } from "./types";
 
@@ -96,6 +97,8 @@ export function aggregate(raw: RawContributions, opts: { demo?: boolean } = {}):
     year: raw.year,
     demo: Boolean(opts.demo),
     approximate: prs.length < totals.pullRequests || rv.length < totals.reviews,
+    contributions: totals.contributions,
+    activeDays: raw.calendar.filter((d) => d.count > 0 && d.date.startsWith(`${raw.year}-`)).length,
     commits: {
       total: totals.commits,
       perWeek: Math.round((totals.commits / weeks) * 10) / 10,
@@ -129,11 +132,13 @@ export function aggregate(raw: RawContributions, opts: { demo?: boolean } = {}):
       vibe: reviewVibe(reviewTotal, split.approved, split.changesRequested, commentedScaled),
     },
     topRepos,
+    languages: topLanguages(raw.commitsByRepo),
     privateNotice: { restricted: totals.restricted },
   };
   return { ...data, persona: pickPersona(data) };
 }
 
 export function totalActivity(d: WrappedData): number {
-  return d.commits.total + d.pullRequests.total + d.reviews.total;
+  // Private-only users have zero visible commits but still a non-zero profile total.
+  return Math.max(d.contributions, d.commits.total + d.pullRequests.total + d.reviews.total);
 }

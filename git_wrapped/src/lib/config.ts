@@ -1,6 +1,6 @@
 export const CONFIG = {
   cacheTtlMs: 24 * 60 * 60 * 1000,
-  maxDetailNodes: 500,
+  maxDetailNodes: 5000,
   pageSize: 100,
   persona: {
     reviewerMinReviews: 20,

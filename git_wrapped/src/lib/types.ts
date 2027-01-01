@@ -17,12 +17,25 @@ export interface RawReview {
   prAuthor: string | null;
 }
 
+export interface RawRepoCommits {
+  repo: string;
+  count: number;
+  languages?: { name: string; color: string | null; size: number }[];
+}
+
+export interface Language {
+  name: string;
+  color: string;
+  /** Fraction of coding activity, 0 to 1. */
+  share: number;
+}
+
 export interface RawContributions {
   user: { login: string; name: string | null; avatarUrl: string };
   year: number;
-  totals: { commits: number; pullRequests: number; reviews: number; restricted: number };
+  totals: { contributions: number; commits: number; pullRequests: number; reviews: number; restricted: number };
   calendar: { date: string; count: number }[];
-  commitsByRepo: { repo: string; count: number }[];
+  commitsByRepo: RawRepoCommits[];
   pullRequests: RawPullRequest[];
   reviews: RawReview[];
 }
@@ -53,6 +66,10 @@ export interface WrappedData {
   year: number;
   demo: boolean;
   approximate: boolean;
+  /** Same total as the GitHub profile graph, including private activity the user has chosen to show. */
+  contributions: number;
+  /** Days in the year with at least one contribution. */
+  activeDays: number;
   commits: {
     total: number;
     perWeek: number;
@@ -84,6 +101,7 @@ export interface WrappedData {
     vibe: string;
   };
   topRepos: TopRepo[];
+  languages: Language[];
   persona: Persona;
   privateNotice: { restricted: number };
 }

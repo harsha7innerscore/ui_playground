@@ -8,6 +8,10 @@ import type { WrappedData } from "@/lib/types";
 import { buildCards } from "./cards";
 import { SummaryActions } from "./SummaryActions";
 import { THEMES } from "./themes";
+import { cardVariants, fadeVariants } from "./transitions";
+import { useSoundtrack } from "./useSoundtrack";
+
+const AUTO_PLAY_MS = 6000;
 
 export function Story({ data }: { data: WrappedData }) {
   const router = useRouter();
@@ -16,6 +20,9 @@ export function Story({ data }: { data: WrappedData }) {
   const [[index, dir], setPos] = useState<[number, number]>([0, 1]);
   const last = cards.length - 1;
   const frameRef = useRef<HTMLDivElement>(null);
+  const [autoPlay, setAutoPlay] = useState(false);
+
+  const { on: soundOn, toggle: toggleSound, ding } = useSoundtrack(index);
 
   const go = useCallback((delta: number) => {
     setPos(([i]) => {
@@ -34,12 +41,26 @@ export function Story({ data }: { data: WrappedData }) {
       else if (e.key === "ArrowLeft") go(-1);
       else if ((e.key === " " || e.key === "Enter") && !interactive) { e.preventDefault(); go(1); }
       else if (e.key === "Escape") router.push("/");
+      else if (e.key.toLowerCase() === "m") toggleSound();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [go, router]);
+  }, [go, router, toggleSound]);
 
   const card = cards[index];
+
+  // Opt-in only: stops itself on the last card.
+  useEffect(() => {
+    if (!autoPlay) return;
+    if (index === last) { setAutoPlay(false); return; }
+    const t = setTimeout(() => go(1), AUTO_PLAY_MS);
+    return () => clearTimeout(t);
+  }, [autoPlay, index, last, go]);
+
+  // Chime as the big number on a card finishes counting.
+  useEffect(() => {
+    if (["commits", "prs", "biggest", "reviews", "persona"].includes(card.id)) ding(1.4);
+  }, [card.id, ding]);
   const theme = THEMES[card.theme];
   const isLast = index === last;
 
@@ -66,23 +87,33 @@ export function Story({ data }: { data: WrappedData }) {
 
           <Link href="/" aria-label="Close story" className="absolute right-[4cqw] top-[10cqw] z-30 grid h-[9cqw] w-[9cqw] place-items-center rounded-full text-[4.5cqw] font-bold" style={{ color: theme.ink, background: theme.track }}>✕</Link>
 
-          <div aria-live="polite" className="absolute inset-0">
-            <AnimatePresence initial={false} custom={dir} mode="popLayout">
+          <button type="button" onClick={toggleSound} aria-pressed={soundOn} aria-label="Music" title="Music (M)" className="absolute right-[15cqw] top-[10cqw] z-30 flex h-[9cqw] w-[9cqw] items-center justify-center gap-[0.7cqw] rounded-full" style={{ color: theme.ink, background: theme.track }}>
+            {[0, 1, 2].map((i) => (
+              <span key={i} aria-hidden className={soundOn ? "eq-bar" : "h-[0.8cqw]"} style={{ width: "1cqw", background: "currentColor", animationDelay: `${i * -0.21}s` }} />
+            ))}
+          </button>
+
+          <button type="button" onClick={() => setAutoPlay((v) => !v)} aria-pressed={autoPlay} aria-label="Auto-play" title="Auto-play" disabled={isLast} className="absolute right-[26cqw] top-[10cqw] z-30 grid h-[9cqw] w-[9cqw] place-items-center rounded-full text-[3.6cqw] disabled:opacity-30" style={{ color: theme.ink, background: theme.track }}>
+            <span aria-hidden>{autoPlay ? "❚❚" : "▶"}</span>
+          </button>
+
+          <div aria-live="polite" className="absolute inset-0" style={{ perspective: "1200px" }}>
+            <AnimatePresence initial={false} custom={{ dir, id: card.id }}>
               <motion.div
                 key={card.id}
-                custom={dir}
-                className="absolute inset-0"
-                initial={reduce ? { opacity: 0 } : { opacity: 0, x: dir * 40, scale: 0.98 }}
-                animate={{ opacity: 1, x: 0, scale: 1 }}
-                exit={reduce ? { opacity: 0 } : { opacity: 0, x: dir * -40, scale: 0.98 }}
-                transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}
+                custom={{ dir, id: card.id }}
+                className="absolute inset-0 overflow-hidden"
+                variants={reduce ? fadeVariants : cardVariants}
+                initial="enter"
+                animate="centre"
+                exit="exit"
               >
-                {card.render({ data, active: true, theme, actions: <SummaryActions data={data} onReplay={() => jump(0)} /> })}
+                {card.render({ data, theme, actions: <SummaryActions data={data} onReplay={() => jump(0)} /> })}
               </motion.div>
             </AnimatePresence>
           </div>
 
-          <div aria-hidden className="absolute inset-x-0 z-20 flex" style={{ top: "12cqw", bottom: isLast ? "58cqw" : "0" }}>
+          <div aria-hidden className="absolute inset-x-0 z-20 flex" style={{ top: "12cqw", bottom: isLast ? "42cqw" : "0" }}>
             <button type="button" tabIndex={-1} className="h-full w-1/3 cursor-w-resize" onClick={() => go(-1)} />
             <button type="button" tabIndex={-1} className="h-full w-2/3 cursor-e-resize" onClick={() => go(1)} />
           </div>

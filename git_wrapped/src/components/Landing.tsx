@@ -87,15 +87,15 @@ export function Landing({ initialYear, maxYear }: { initialYear: number; maxYear
               </div>
               {error && <p id="username-error" role="alert" className="mt-3 text-sm text-rose-300">{error}</p>}
             </form>
-            <p className="mt-4 text-sm text-white/60">Public activity only. Try <button type="button" className="underline underline-offset-2" onClick={() => setUser("octocat")}>octocat</button>.</p>
+            <p className="mt-4 text-sm text-white/60">Private work counts only if this app has access to it. Try <button type="button" className="underline underline-offset-2" onClick={() => setUser("octocat")}>octocat</button>.</p>
           </div>
 
           <div aria-hidden className="relative mx-auto hidden h-[30rem] w-full max-w-sm md:block">
             {PREVIEW.map((c, i) => (
               <div
                 key={c.label}
-                className="absolute inset-x-6 flex h-[24rem] flex-col justify-between rounded-[2rem] p-7 text-ink shadow-2xl"
-                style={{ background: c.bg, transform: `translate(${(i - 1) * 34}px, ${i * 28}px) rotate(${(i - 1) * 5}deg)`, zIndex: i }}
+                className="float absolute inset-x-6 flex h-[24rem] flex-col justify-between rounded-[2rem] p-7 text-ink shadow-2xl"
+                style={{ background: c.bg, translate: `${(i - 1) * 34}px ${i * 28}px`, rotate: `${(i - 1) * 5}deg`, zIndex: i, animationDelay: `${i * -1.4}s` }}
               >
                 <span className="text-sm font-bold uppercase tracking-widest">{c.label}</span>
                 <span className="num text-7xl">{c.n}</span>

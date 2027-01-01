@@ -77,7 +77,7 @@ export function StoryClient({ user, year }: { user: string; year: number }) {
       <Shell>
         <div className="max-w-md text-center">
           <h1 className="num text-5xl">A quiet {year}.</h1>
-          <p className="mt-4 text-white/70">@{user} has no public commits, pull requests or reviews in {year}.</p>
+          <p className="mt-4 text-white/70">@{user} has no visible contributions in {year}.</p>
           <div className="mt-8 flex justify-center gap-3">
             {year > 2008 && <Link href={`/u/${encodeURIComponent(user)}?year=${year - 1}`} className="rounded-2xl bg-brand px-6 py-3 font-bold text-ink">Try {year - 1}</Link>}
             <Link href="/" className="rounded-2xl bg-white/15 px-6 py-3 font-bold">Back home</Link>

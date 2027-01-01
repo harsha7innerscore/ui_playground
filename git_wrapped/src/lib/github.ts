@@ -1,5 +1,5 @@
 import { CONFIG } from "./config";
-import { yearRange } from "./dates";
+import { monthRanges, yearRange } from "./dates";
 import type { RawContributions, RawPullRequest, RawReview, ReviewState } from "./types";
 
 const ENDPOINT = "https://api.github.com/graphql";
@@ -30,7 +30,7 @@ async function gql<T>(token: string, query: string, variables: Record<string, un
 }
 
 const SUMMARY_QUERY = `
-query($login: String!, $from: DateTime!, $to: DateTime!, $size: Int!) {
+query($login: String!, $from: DateTime!, $to: DateTime!) {
   user(login: $login) {
     login name avatarUrl
     contributionsCollection(from: $from, to: $to) {
@@ -38,23 +38,13 @@ query($login: String!, $from: DateTime!, $to: DateTime!, $size: Int!) {
       totalPullRequestContributions
       totalPullRequestReviewContributions
       restrictedContributionsCount
-      contributionCalendar { weeks { contributionDays { date contributionCount } } }
+      contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } }
       commitContributionsByRepository(maxRepositories: 100) {
-        repository { nameWithOwner }
+        repository { nameWithOwner languages(first: 10, orderBy: { field: SIZE, direction: DESC }) { edges { size node { name color } } } }
         contributions { totalCount }
       }
-      pullRequestContributions(first: $size) { ...PrPage }
-      pullRequestReviewContributions(first: $size) { ...ReviewPage }
     }
   }
-}
-fragment PrPage on CreatedPullRequestContributionConnection {
-  pageInfo { hasNextPage endCursor }
-  nodes { pullRequest { title url state createdAt mergedAt additions deletions repository { nameWithOwner } } }
-}
-fragment ReviewPage on CreatedPullRequestReviewContributionConnection {
-  pageInfo { hasNextPage endCursor }
-  nodes { pullRequestReview { state } pullRequest { author { login } repository { nameWithOwner } } }
 }`;
 
 const PR_PAGE_QUERY = `
@@ -76,21 +66,19 @@ query($login: String!, $from: DateTime!, $to: DateTime!, $size: Int!, $after: St
 }
 fragment ReviewPage on CreatedPullRequestReviewContributionConnection {
   pageInfo { hasNextPage endCursor }
-  nodes { pullRequestReview { state } pullRequest { author { login } repository { nameWithOwner } } }
+  nodes { pullRequestReview { state } pullRequest { url author { login } repository { nameWithOwner } } }
 }`;
 
 interface PageInfo { hasNextPage: boolean; endCursor: string | null }
 interface PrNode { pullRequest: { title: string; url: string; state: RawPullRequest["state"]; createdAt: string; mergedAt: string | null; additions: number; deletions: number; repository: { nameWithOwner: string } } }
-interface ReviewNode { pullRequestReview: { state: string }; pullRequest: { author: { login: string } | null; repository: { nameWithOwner: string } } }
+interface ReviewNode { pullRequestReview: { state: string }; pullRequest: { url: string; author: { login: string } | null; repository: { nameWithOwner: string } } }
 interface Collection {
   totalCommitContributions: number;
   totalPullRequestContributions: number;
   totalPullRequestReviewContributions: number;
   restrictedContributionsCount: number;
-  contributionCalendar: { weeks: { contributionDays: { date: string; contributionCount: number }[] }[] };
-  commitContributionsByRepository: { repository: { nameWithOwner: string }; contributions: { totalCount: number } }[];
-  pullRequestContributions: { pageInfo: PageInfo; nodes: PrNode[] };
-  pullRequestReviewContributions: { pageInfo: PageInfo; nodes: ReviewNode[] };
+  contributionCalendar: { totalContributions: number; weeks: { contributionDays: { date: string; contributionCount: number }[] }[] };
+  commitContributionsByRepository: { repository: { nameWithOwner: string; languages: { edges: { size: number; node: { name: string; color: string | null } }[] } }; contributions: { totalCount: number } }[];
 }
 
 const mapPr = (n: PrNode): RawPullRequest => ({
@@ -110,48 +98,67 @@ const mapReview = (n: ReviewNode): RawReview => {
   return { state, repo: n.pullRequest.repository.nameWithOwner, prAuthor: n.pullRequest.author?.login ?? null };
 };
 
-export async function fetchContributions(login: string, year: number, token: string): Promise<RawContributions> {
-  const { from, to } = yearRange(year);
-  const base = { login, from, to, size: CONFIG.pageSize };
+type Range = { from: string; to: string };
+type Connection<N> = { pageInfo: PageInfo; nodes: N[] };
 
-  const first = await gql<{ user: null | ({ login: string; name: string | null; avatarUrl: string; __typename?: string; contributionsCollection: Collection }) }>(
+async function fetchNodes<N>(
+  token: string,
+  query: string,
+  field: "pullRequestContributions" | "pullRequestReviewContributions",
+  login: string,
+  range: Range,
+): Promise<N[]> {
+  const nodes: N[] = [];
+  let after: string | null = null;
+  do {
+    const r: { user: { contributionsCollection: Record<string, Connection<N>> } } = await gql(token, query, { login, ...range, size: CONFIG.pageSize, after });
+    const page: Connection<N> = r.user.contributionsCollection[field];
+    nodes.push(...page.nodes);
+    after = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null;
+  } while (after && nodes.length < CONFIG.maxDetailNodes);
+  return nodes;
+}
+
+export async function fetchContributions(login: string, year: number, token: string): Promise<RawContributions> {
+  const first = await gql<{ user: null | ({ login: string; name: string | null; avatarUrl: string; contributionsCollection: Collection }) }>(
     token,
     SUMMARY_QUERY,
-    base,
+    { login, ...yearRange(year) },
   );
   if (!first.user) throw new GitHubError("not_found", "User not found.");
   const col = first.user.contributionsCollection;
 
-  const pullRequests = col.pullRequestContributions.nodes.map(mapPr);
-  const reviews = col.pullRequestReviewContributions.nodes.map(mapReview);
-
-  let prPage = col.pullRequestContributions.pageInfo;
-  while (prPage.hasNextPage && pullRequests.length < CONFIG.maxDetailNodes) {
-    const r = await gql<{ user: { contributionsCollection: { pullRequestContributions: { pageInfo: PageInfo; nodes: PrNode[] } } } }>(token, PR_PAGE_QUERY, { ...base, after: prPage.endCursor });
-    const page = r.user.contributionsCollection.pullRequestContributions;
-    pullRequests.push(...page.nodes.map(mapPr));
-    prPage = page.pageInfo;
-  }
-
-  let rvPage = col.pullRequestReviewContributions.pageInfo;
-  while (rvPage.hasNextPage && reviews.length < CONFIG.maxDetailNodes) {
-    const r = await gql<{ user: { contributionsCollection: { pullRequestReviewContributions: { pageInfo: PageInfo; nodes: ReviewNode[] } } } }>(token, REVIEW_PAGE_QUERY, { ...base, after: rvPage.endCursor });
-    const page = r.user.contributionsCollection.pullRequestReviewContributions;
-    reviews.push(...page.nodes.map(mapReview));
-    rvPage = page.pageInfo;
-  }
+  const months = monthRanges(year);
+  const [prNodes, reviewNodes] = await Promise.all([
+    Promise.all(months.map((r) => fetchNodes<PrNode>(token, PR_PAGE_QUERY, "pullRequestContributions", login, r))),
+    Promise.all(months.map((r) => fetchNodes<ReviewNode>(token, REVIEW_PAGE_QUERY, "pullRequestReviewContributions", login, r))),
+  ]);
+  const pullRequests = prNodes.flat().map(mapPr);
+  // GitHub counts a reviewed PR once per queried window, so a PR reviewed in two months shows up twice.
+  // Walking months newest first keeps the latest review, as a whole-year query does.
+  const seen = new Set<string>();
+  const reviews = [...reviewNodes]
+    .reverse()
+    .flat()
+    .filter((n) => !seen.has(n.pullRequest.url) && seen.add(n.pullRequest.url))
+    .map(mapReview);
 
   return {
     user: { login: first.user.login, name: first.user.name, avatarUrl: first.user.avatarUrl },
     year,
     totals: {
+      contributions: col.contributionCalendar.totalContributions,
       commits: col.totalCommitContributions,
       pullRequests: col.totalPullRequestContributions,
       reviews: col.totalPullRequestReviewContributions,
       restricted: col.restrictedContributionsCount,
     },
     calendar: col.contributionCalendar.weeks.flatMap((w) => w.contributionDays.map((d) => ({ date: d.date, count: d.contributionCount }))),
-    commitsByRepo: col.commitContributionsByRepository.map((r) => ({ repo: r.repository.nameWithOwner, count: r.contributions.totalCount })),
+    commitsByRepo: col.commitContributionsByRepository.map((r) => ({
+      repo: r.repository.nameWithOwner,
+      count: r.contributions.totalCount,
+      languages: r.repository.languages.edges.map((e) => ({ name: e.node.name, color: e.node.color, size: e.size })),
+    })),
     pullRequests,
     reviews,
   };

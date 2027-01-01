@@ -16,6 +16,7 @@ When todos created:
 3. Follow conventional commit format when appropriate
 4. Atomic commits for clean history
 5. NEVER batch multiple completed todos before committing — commit after each
+6. One todo = one commit, however many files it changes. Example: a component style update that edits two files is a single commit with both files
 
 ### Node.js Compatibility Requirements
 - **Target Node Version**: Node.js 18.20.4 (or latest stable 18.x)
