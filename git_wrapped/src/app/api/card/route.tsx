@@ -25,6 +25,7 @@ function Header({ d, scale }: { d: WrappedData; scale: number }) {
       <div style={{ display: "flex", flexDirection: "column" }}>
         <div style={{ display: "flex", fontSize: 40 * scale, fontWeight: 800, color: "#fafaf7" }}>@{d.user.login}</div>
         <div style={{ display: "flex", fontSize: 30 * scale, fontWeight: 700, color: LIME }}>{d.persona.label}</div>
+        <div style={{ display: "flex", fontSize: 28 * scale, fontWeight: 600, color: "#fafaf7" }}>{`${nf.format(d.contributions)} contributions`}</div>
       </div>
     </div>
   );

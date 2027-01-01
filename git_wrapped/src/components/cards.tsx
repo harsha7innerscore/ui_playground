@@ -45,6 +45,7 @@ export function buildCards(data: WrappedData): CardDef[] {
         <Reveal delay={0.25}>
           <p className="text-[5.4cqw] font-bold">@{d.user.login}</p>
           <p className="num mt-[2cqw] text-[19cqw]">Your {d.year} in code.</p>
+          <p className="mt-[3cqw] text-[5cqw] font-extrabold">{nf.format(d.contributions)} contributions</p>
         </Reveal>
         <Reveal delay={0.45}>
           <p className="text-[4.6cqw] font-medium" style={{ color: theme.muted }}>Commits. Pull requests. Reviews. Let&apos;s see how it went.</p>
@@ -258,6 +259,7 @@ export function buildCards(data: WrappedData): CardDef[] {
             <div>
               <p className="text-[5.4cqw] font-extrabold">@{d.user.login}</p>
               <p className="text-[4cqw] font-semibold" style={{ color: "#a3e635" }}>{d.persona.label}</p>
+              <p className="text-[4cqw] font-semibold">{nf.format(d.contributions)} contributions</p>
             </div>
           </div>
         </Reveal>

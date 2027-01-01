@@ -11,7 +11,7 @@ function base(over: Partial<RawContributions> = {}): RawContributions {
   return {
     user: { login: "octo", name: null, avatarUrl: "" },
     year: 2025,
-    totals: { commits: 10, pullRequests: 2, reviews: 3, restricted: 0 },
+    totals: { contributions: 15, commits: 10, pullRequests: 2, reviews: 3, restricted: 0 },
     calendar: [day("2025-01-01", 3), day("2025-01-02", 4), day("2025-01-04", 3)],
     commitsByRepo: [{ repo: "a/b", count: 7 }, { repo: "a/c", count: 3 }],
     pullRequests: [
@@ -37,6 +37,7 @@ describe("longestStreak", () => {
 describe("aggregate", () => {
   const d = aggregate(base());
   it("uses API totals", () => {
+    expect(d.contributions).toBe(15);
     expect(d.commits.total).toBe(10);
     expect(d.pullRequests.total).toBe(2);
     expect(d.reviews.total).toBe(3);
@@ -62,10 +63,10 @@ describe("aggregate", () => {
     expect(d.topRepos[0].repo).toBe("a/b");
   });
   it("flags approximate when detail is truncated", () => {
-    expect(aggregate(base({ totals: { commits: 10, pullRequests: 900, reviews: 3, restricted: 0 } })).approximate).toBe(true);
+    expect(aggregate(base({ totals: { contributions: 15, commits: 10, pullRequests: 900, reviews: 3, restricted: 0 } })).approximate).toBe(true);
   });
   it("handles zero activity", () => {
-    const z = aggregate(base({ totals: { commits: 0, pullRequests: 0, reviews: 0, restricted: 0 }, calendar: [], commitsByRepo: [], pullRequests: [], reviews: [] }));
+    const z = aggregate(base({ totals: { contributions: 0, commits: 0, pullRequests: 0, reviews: 0, restricted: 0 }, calendar: [], commitsByRepo: [], pullRequests: [], reviews: [] }));
     expect(z.commits.busiestDay).toBeNull();
     expect(z.pullRequests.largest).toBeNull();
     expect(z.persona.id).toBe("steady-builder");

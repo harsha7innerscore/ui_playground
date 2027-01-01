@@ -38,7 +38,7 @@ query($login: String!, $from: DateTime!, $to: DateTime!, $size: Int!) {
       totalPullRequestContributions
       totalPullRequestReviewContributions
       restrictedContributionsCount
-      contributionCalendar { weeks { contributionDays { date contributionCount } } }
+      contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } }
       commitContributionsByRepository(maxRepositories: 100) {
         repository { nameWithOwner }
         contributions { totalCount }
@@ -87,7 +87,7 @@ interface Collection {
   totalPullRequestContributions: number;
   totalPullRequestReviewContributions: number;
   restrictedContributionsCount: number;
-  contributionCalendar: { weeks: { contributionDays: { date: string; contributionCount: number }[] }[] };
+  contributionCalendar: { totalContributions: number; weeks: { contributionDays: { date: string; contributionCount: number }[] }[] };
   commitContributionsByRepository: { repository: { nameWithOwner: string }; contributions: { totalCount: number } }[];
   pullRequestContributions: { pageInfo: PageInfo; nodes: PrNode[] };
   pullRequestReviewContributions: { pageInfo: PageInfo; nodes: ReviewNode[] };
@@ -145,6 +145,7 @@ export async function fetchContributions(login: string, year: number, token: str
     user: { login: first.user.login, name: first.user.name, avatarUrl: first.user.avatarUrl },
     year,
     totals: {
+      contributions: col.contributionCalendar.totalContributions,
       commits: col.totalCommitContributions,
       pullRequests: col.totalPullRequestContributions,
       reviews: col.totalPullRequestReviewContributions,

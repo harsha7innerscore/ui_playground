@@ -96,6 +96,7 @@ export function aggregate(raw: RawContributions, opts: { demo?: boolean } = {}):
     year: raw.year,
     demo: Boolean(opts.demo),
     approximate: prs.length < totals.pullRequests || rv.length < totals.reviews,
+    contributions: totals.contributions,
     commits: {
       total: totals.commits,
       perWeek: Math.round((totals.commits / weeks) * 10) / 10,

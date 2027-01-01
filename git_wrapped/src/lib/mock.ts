@@ -72,7 +72,7 @@ export function mockContributions(login: string, year: number): RawContributions
   return {
     user: { login, name: null, avatarUrl: `https://github.com/${encodeURIComponent(login)}.png?size=240` },
     year,
-    totals: { commits, pullRequests: prTotal, reviews: reviewTotal, restricted: Math.round(r() * 300) },
+    totals: { contributions: activity, commits, pullRequests: prTotal, reviews: reviewTotal, restricted: Math.round(r() * 300) },
     calendar,
     commitsByRepo,
     pullRequests,

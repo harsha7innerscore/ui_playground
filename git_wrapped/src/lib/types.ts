@@ -20,7 +20,7 @@ export interface RawReview {
 export interface RawContributions {
   user: { login: string; name: string | null; avatarUrl: string };
   year: number;
-  totals: { commits: number; pullRequests: number; reviews: number; restricted: number };
+  totals: { contributions: number; commits: number; pullRequests: number; reviews: number; restricted: number };
   calendar: { date: string; count: number }[];
   commitsByRepo: { repo: string; count: number }[];
   pullRequests: RawPullRequest[];
@@ -53,6 +53,8 @@ export interface WrappedData {
   year: number;
   demo: boolean;
   approximate: boolean;
+  /** Same total as the GitHub profile graph, including private activity the user has chosen to show. */
+  contributions: number;
   commits: {
     total: number;
     perWeek: number;
