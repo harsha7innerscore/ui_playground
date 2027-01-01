@@ -8,6 +8,7 @@ import type { WrappedData } from "@/lib/types";
 import { buildCards } from "./cards";
 import { SummaryActions } from "./SummaryActions";
 import { THEMES } from "./themes";
+import { cardVariants, fadeVariants } from "./transitions";
 import { useSoundtrack } from "./useSoundtrack";
 
 const AUTO_PLAY_MS = 6000;
@@ -96,16 +97,16 @@ export function Story({ data }: { data: WrappedData }) {
             <span aria-hidden>{autoPlay ? "❚❚" : "▶"}</span>
           </button>
 
-          <div aria-live="polite" className="absolute inset-0">
-            <AnimatePresence initial={false} custom={dir} mode="popLayout">
+          <div aria-live="polite" className="absolute inset-0" style={{ perspective: "1200px" }}>
+            <AnimatePresence initial={false} custom={{ dir, index }}>
               <motion.div
                 key={card.id}
-                custom={dir}
-                className="absolute inset-0"
-                initial={reduce ? { opacity: 0 } : { opacity: 0, x: `${dir * 100}%`, rotate: dir * 12, scale: 0.8 }}
-                animate={{ opacity: 1, x: "0%", rotate: 0, scale: 1 }}
-                exit={reduce ? { opacity: 0 } : { opacity: 0, x: `${dir * -60}%`, rotate: dir * -8, scale: 0.85 }}
-                transition={reduce ? { duration: 0.2 } : { type: "spring", stiffness: 260, damping: 24 }}
+                custom={{ dir, index }}
+                className="absolute inset-0 overflow-hidden"
+                variants={reduce ? fadeVariants : cardVariants}
+                initial="enter"
+                animate="centre"
+                exit="exit"
               >
                 {card.render({ data, theme, actions: <SummaryActions data={data} onReplay={() => jump(0)} /> })}
               </motion.div>
