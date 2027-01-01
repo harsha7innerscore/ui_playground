@@ -54,3 +54,20 @@ body {
 
 .grow-x { transform-origin: left; animation: grow-x 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
 @keyframes grow-x { from { transform: scaleX(0); } }
+
+/* Card backdrops: each is oversized and fades out towards the lower left, so text stays readable. */
+.backdrop { inset: -40%; opacity: 0.16; -webkit-mask-image: radial-gradient(circle at 70% 24%, #000 0%, transparent 52%); mask-image: radial-gradient(circle at 70% 24%, #000 0%, transparent 52%); }
+.backdrop-sunburst { background: repeating-conic-gradient(from 0deg at 50% 50%, var(--art) 0deg 7deg, transparent 7deg 18deg); animation: spin-slow 40s linear infinite; }
+.backdrop-rings { background: repeating-radial-gradient(circle at 70% 25%, var(--art) 0 3cqw, transparent 3cqw 9cqw); animation: pulse-art 3s ease-in-out infinite alternate; }
+.backdrop-checker { background: repeating-conic-gradient(var(--art) 0% 25%, transparent 0% 50%) 0 0 / 16cqw 16cqw; animation: slide-art 6s linear infinite; }
+.backdrop-waves { background: radial-gradient(circle at 50% 0, transparent 5cqw, var(--art) 5cqw 7cqw, transparent 7cqw) 0 0 / 14cqw 9cqw; animation: slide-waves 3s linear infinite; }
+.backdrop-dots { background: radial-gradient(var(--art) 35%, transparent 37%) 0 0 / 7cqw 7cqw; animation: slide-dots 3s linear infinite; }
+.backdrop-stripes { background: repeating-linear-gradient(45deg, var(--art) 0 5cqw, transparent 5cqw 12cqw); animation: pulse-art 3s ease-in-out infinite alternate; }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+@keyframes pulse-art { to { transform: scale(1.12); } }
+@keyframes slide-art { to { transform: translate(16cqw, 16cqw); } }
+@keyframes slide-waves { to { transform: translate(14cqw, 9cqw); } }
+@keyframes slide-dots { to { transform: translate(7cqw, 7cqw); } }
+@media (prefers-reduced-motion: reduce) {
+  .backdrop { animation: none !important; }
+}

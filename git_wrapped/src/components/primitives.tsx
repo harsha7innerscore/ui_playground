@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { nf } from "@/lib/format";
+import { Backdrop } from "./Backdrop";
 import { Confetti } from "./Confetti";
 import type { Theme } from "./themes";
 
@@ -28,6 +29,7 @@ export function CardFrame({ theme, eyebrow, title, children }: { theme: Theme; e
     >
       <div aria-hidden className="drift pointer-events-none absolute -right-[30cqw] -top-[20cqw] h-[90cqw] w-[90cqw] rounded-full opacity-40 blur-[8cqw]" style={{ background: theme.glow }} />
       <div aria-hidden className="drift pointer-events-none absolute -bottom-[25cqw] -left-[30cqw] h-[75cqw] w-[75cqw] rounded-full opacity-50 blur-[10cqw]" style={{ background: theme.glow, animationDirection: "alternate-reverse" }} />
+      <Backdrop art={theme.art} color={theme.ink} />
       <Reveal className="relative">
         <p className="text-[3.6cqw] font-bold uppercase tracking-[0.22em]" style={{ color: theme.muted }}>{eyebrow}</p>
         <h2 className="sr-only">{title}</h2>

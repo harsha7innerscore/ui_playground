@@ -3,12 +3,13 @@
 import { MONTHS } from "@/lib/dates";
 import { formatDate, nf, pct } from "@/lib/format";
 import type { WrappedData } from "@/lib/types";
+import { Backdrop } from "./Backdrop";
 import { Reveal } from "./primitives";
 import type { Theme } from "./themes";
 
 function Block({ color, delay, className = "", children }: { color: string; delay: number; className?: string; children: React.ReactNode }) {
   return (
-    <Reveal delay={delay} className={`min-w-0 ${className}`}>
+    <Reveal delay={delay} className={`relative min-w-0 ${className}`}>
       <div className="h-full rounded-[3.5cqw] px-[3.2cqw] py-[2.4cqw] text-[#0a0a0a]" style={{ background: color }}>{children}</div>
     </Reveal>
   );
@@ -29,10 +30,11 @@ export function SummaryCard({ data: d, theme, actions }: { data: WrappedData; th
   const days = new Date(Date.UTC(d.year, 1, 29)).getUTCMonth() === 1 ? 366 : 365;
   const top = d.topRepos[0];
   return (
-    <section aria-label={`Your ${d.year} summary`} className="flex h-full w-full flex-col gap-[2.2cqw] overflow-hidden px-[5cqw] pb-[3cqw] pt-[21cqw]" style={{ background: theme.bg, color: theme.ink }}>
+    <section aria-label={`Your ${d.year} summary`} className="relative flex h-full w-full flex-col gap-[2.2cqw] overflow-hidden px-[5cqw] pb-[3cqw] pt-[21cqw]" style={{ background: theme.bg, color: theme.ink }}>
+      <Backdrop art={theme.art} color={theme.ink} />
       <h2 className="sr-only">{`Your ${d.year} summary`}</h2>
 
-      <Reveal delay={0.05}>
+      <Reveal delay={0.05} className="relative">
         <div className="flex items-center gap-[3cqw]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={d.user.avatarUrl} alt="" width={96} height={96} className="h-[12cqw] w-[12cqw] rounded-full border-[0.6cqw] border-white/80 object-cover" />
@@ -61,7 +63,7 @@ export function SummaryCard({ data: d, theme, actions }: { data: WrappedData; th
         </div>
       </Block>
 
-      <div className="grid grid-cols-3 gap-[2.2cqw]">
+      <div className="relative grid grid-cols-3 gap-[2.2cqw]">
         <Block color="#fde047" delay={0.25}><Figure value={nf.format(d.commits.total)} label="Commits" /></Block>
         <Block color="#f9a8d4" delay={0.3}><Figure value={nf.format(d.pullRequests.total)} label="Pull requests" /></Block>
         <Block color="#67e8f9" delay={0.35}><Figure value={nf.format(d.reviews.total)} label="Reviews" /></Block>
@@ -73,7 +75,7 @@ export function SummaryCard({ data: d, theme, actions }: { data: WrappedData; th
       </div>
 
       {d.languages.length > 0 && (
-        <Reveal delay={0.55}>
+        <Reveal delay={0.55} className="relative">
           <div aria-hidden className="flex h-[3cqw] gap-[0.5cqw] overflow-hidden rounded-full">
             {d.languages.map((l) => <span key={l.name} style={{ flexGrow: l.share, background: l.color }} />)}
           </div>
@@ -89,7 +91,7 @@ export function SummaryCard({ data: d, theme, actions }: { data: WrappedData; th
       )}
 
       {top && (
-        <Reveal delay={0.6}>
+        <Reveal delay={0.6} className="relative">
           <p className="truncate text-[3.2cqw] font-semibold" style={{ color: theme.muted }}>
             Top repository: <span className="font-extrabold text-white">{top.repo.split("/")[1] ?? top.repo}</span>
           </p>
