@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { isValidUsername } from "@/lib/dates";
+import { Sticker, Tape } from "./Stickers";
 
 const PREVIEW = [
   { bg: "linear-gradient(160deg,#fde68a,#fb923c)", label: "Commits", n: "1,423" },
@@ -94,16 +95,18 @@ export function Landing({ initialYear, maxYear }: { initialYear: number; maxYear
             {PREVIEW.map((c, i) => (
               <div
                 key={c.label}
-                className="absolute inset-x-6 flex h-[24rem] flex-col justify-between rounded-[2rem] p-7 text-ink shadow-2xl"
-                style={{ background: c.bg, transform: `translate(${(i - 1) * 34}px, ${i * 28}px) rotate(${(i - 1) * 5}deg)`, zIndex: i }}
+                className="float absolute inset-x-6 flex h-[24rem] flex-col justify-between rounded-[2rem] p-7 text-ink shadow-2xl"
+                style={{ background: c.bg, translate: `${(i - 1) * 34}px ${i * 28}px`, rotate: `${(i - 1) * 5}deg`, zIndex: i, animationDelay: `${i * -1.4}s` }}
               >
                 <span className="text-sm font-bold uppercase tracking-widest">{c.label}</span>
                 <span className="num text-7xl">{c.n}</span>
               </div>
             ))}
+            <Sticker text="Now with sound!" color="#ffd23f" className="-right-2 -top-6 h-32 w-32 text-xl" />
           </div>
         </div>
       </div>
+      <Tape words={["commits", "pull requests", "reviews", "your year, remixed"]} className="-inset-x-6 bottom-3 -rotate-1 py-2 text-sm" />
     </main>
   );
 }
