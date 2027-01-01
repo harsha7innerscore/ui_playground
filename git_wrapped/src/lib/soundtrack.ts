@@ -1,24 +1,25 @@
 /**
- * An original ambient score on Web Audio: pipe organ, clock tick, soft piano and a large hall.
+ * An original ambient score on Web Audio: swaying pipe organ, clock tick and a cathedral-sized hall.
  * Everything is synthesised, so there are no audio files to license.
  */
 const BPM = 100;
 const STEP = 60 / BPM / 2; // eighth notes
-const BAR = STEP * 8;
+const BEATS = 6; // eighths per bar: a slow three-in-a-bar sway
+const BAR = STEP * BEATS;
 const LOOKAHEAD = 0.15;
 
-/** Semitones above A2. Each chord is [pedal bass, then three upper voices]: Dm, Bb, Gm, A. */
+/** Semitones above A2: pedal bass, then three upper voices. Em, C, Am, D, two bars each. */
 const CHORDS = [
-  [-7, 5, 8, 12],
-  [-11, 5, 8, 13],
-  [-14, 5, 10, 13],
-  [-12, 4, 7, 12],
+  [-5, 7, 10, 14],
+  [-9, 7, 10, 15],
+  [-12, 7, 12, 15],
+  [-7, 9, 12, 17],
 ];
-/** Which upper voice each eighth note plays. One figure per card, so every card moves differently. */
+/** The high repeating figure that stays put while the harmony moves under it. One per card. */
 const FIGURES = [
-  [0, 2, 1, 2, 0, 2, 1, 2],
-  [0, 1, 2, 1, 0, 1, 2, 1],
-  [2, 0, 1, 0, 2, 0, 1, 0],
+  [31, 26, 31, 26, 31, 26],
+  [31, 26, 29, 26, 31, 26],
+  [34, 31, 26, 31, 34, 31],
 ];
 
 const freq = (semitones: number) => 110 * 2 ** (semitones / 12);
@@ -76,11 +77,11 @@ export class Soundtrack {
     const limiter = ctx.createDynamicsCompressor();
     limiter.connect(ctx.destination);
     this.out = ctx.createGain();
-    this.out.gain.value = 0.5;
+    this.out.gain.value = 0.4;
     this.out.connect(limiter);
 
-    // Reverb from four seconds of decaying noise.
-    const impulse = ctx.createBuffer(2, ctx.sampleRate * 4, ctx.sampleRate);
+    // Reverb from six seconds of decaying noise.
+    const impulse = ctx.createBuffer(2, ctx.sampleRate * 6, ctx.sampleRate);
     for (let ch = 0; ch < 2; ch++) {
       const d = impulse.getChannelData(ch);
       for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3;
@@ -88,11 +89,11 @@ export class Soundtrack {
     this.hall = ctx.createConvolver();
     this.hall.buffer = impulse;
     const wet = ctx.createGain();
-    wet.gain.value = 0.5;
+    wet.gain.value = 0.7;
     this.hall.connect(wet).connect(this.out);
 
     // Drawbar-style organ: octaves and fifths stacked over the fundamental.
-    const partials = [0, 1, 0.6, 0.35, 0.4, 0, 0.2, 0, 0.18];
+    const partials = [0, 1, 0.7, 0.45, 0.5, 0.1, 0.35, 0, 0.3, 0, 0.12, 0, 0.15, 0, 0, 0, 0.1];
     this.organ = ctx.createPeriodicWave(new Float32Array(partials.length), Float32Array.from(partials));
 
     this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
@@ -106,47 +107,52 @@ export class Soundtrack {
     if (this.next < this.ctx.currentTime) this.next = this.ctx.currentTime;
     while (this.next < this.ctx.currentTime + LOOKAHEAD) {
       this.play(this.step, this.next);
-      this.step = (this.step + 1) % 128;
+      this.step = (this.step + 1) % (BEATS * 32);
       this.next += STEP;
     }
   }
 
   private play(step: number, t: number): void {
-    const eighth = step % 8;
-    const bar = Math.floor(step / 8);
-    const [bass, ...voices] = CHORDS[bar % 4];
-    // The loop swells over sixteen bars, and later cards start fuller.
-    const swell = Math.min(1, 0.45 + (bar / 16) * 0.4 + this.track * 0.05);
+    const eighth = step % BEATS;
+    const bar = Math.floor(step / BEATS);
+    const [bass, ...voices] = CHORDS[Math.floor(bar / 2) % 4];
+    // A long crescendo: clock and high notes alone, then chords, then the full organ.
+    const level = Math.min(1, bar / 14 + this.track * 0.07);
+
+    const note = FIGURES[this.track % FIGURES.length][eighth];
+    this.pipe(t, freq(note), STEP * 1.3, 0.035 + 0.035 * level, 0.02);
+    if (level > 0.6) this.pipe(t, freq(note - 12), STEP * 1.3, 0.04 * level, 0.02);
 
     if (eighth === 0) {
-      this.pipe(t, freq(bass), BAR * 1.15, 0.16);
-      this.pipe(t, freq(bass + 12), BAR * 1.15, 0.05);
-      for (const v of voices) this.pipe(t, freq(v), BAR * 1.15, 0.022 * swell);
+      if (bar >= 2 || this.track > 0) {
+        this.pipe(t, freq(bass), BAR * 1.1, 0.07 + 0.1 * level);
+        for (const v of voices) this.pipe(t, freq(v), BAR * 1.1, 0.012 + 0.028 * level);
+      }
+      if (level > 0.45) this.pipe(t, freq(bass - 12), BAR * 1.1, 0.14 * level, 0.8);
+      if (level > 0.75) for (const v of voices) this.pipe(t, freq(v + 12), BAR * 1.1, 0.018 * level, 0.6);
     }
-    const note = voices[FIGURES[this.track % FIGURES.length][eighth]];
-    this.pipe(t, freq(note + 12), STEP * 1.6, 0.06 * swell, 0.03);
-    // Clock tick on every beat, the second one quieter.
-    if (eighth % 2 === 0) this.hiss(t, 0.025, eighth % 4 === 0 ? 0.22 : 0.12, 3200, 3200);
-    // Sparse high piano.
-    if (eighth === 0 && bar % 2 === 0) this.pluck(t, freq(voices[2] + 24), 3, 0.07);
-    if (eighth === 4 && bar % 4 === 3) this.pluck(t, freq(voices[1] + 24), 3, 0.05);
+    // Clock tick, once per beat.
+    if (eighth % 2 === 0) this.hiss(t, 0.02, 0.1, 3200, 3200);
   }
 
-  /** An organ note: swells in, holds, fades out. */
-  private pipe(t: number, hz: number, length: number, level: number, attack = 0.4): void {
+  /** An organ note: two slightly detuned ranks that swell in, hold and fade out. */
+  private pipe(t: number, hz: number, length: number, level: number, attack = 0.5): void {
     if (!this.ctx || !this.organ) return;
-    const osc = this.ctx.createOscillator();
     const gain = this.ctx.createGain();
-    osc.setPeriodicWave(this.organ);
-    osc.frequency.value = hz;
     gain.gain.setValueAtTime(0, t);
     gain.gain.linearRampToValueAtTime(level, t + attack);
     gain.gain.setValueAtTime(level, t + Math.max(attack, length - 0.4));
     gain.gain.linearRampToValueAtTime(0, t + length);
-    osc.connect(gain);
     this.send(gain);
-    osc.start(t);
-    osc.stop(t + length);
+    for (const cents of [-5, 5]) {
+      const osc = this.ctx.createOscillator();
+      osc.setPeriodicWave(this.organ);
+      osc.frequency.value = hz;
+      osc.detune.value = cents;
+      osc.connect(gain);
+      osc.start(t);
+      osc.stop(t + length);
+    }
   }
 
   /** A struck note that rings and dies away. */
