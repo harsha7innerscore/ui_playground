@@ -1,5 +1,5 @@
 /**
- * An original ambient score on Web Audio: swaying pipe organ and a cathedral-sized hall.
+ * An original ambient score on Web Audio: swaying pipe organ, clock tick and a cathedral-sized hall.
  * Everything is synthesised, so there are no audio files to license.
  */
 const BPM = 100;
@@ -144,6 +144,8 @@ export class Soundtrack {
       if (level > 0.45) this.pipe(t, freq(bass - 12), BAR * 1.1, 0.14 * level, 0.8);
       if (level > 0.75) for (const v of voices) this.pipe(t, freq(v + 12), BAR * 1.1, 0.018 * level, 0.6);
     }
+    // Clock tick, once per beat.
+    if (eighth % 2 === 0) this.hiss(t, 0.02, 0.1, 3200, 3200);
   }
 
   /** An organ note: two slightly detuned ranks that swell in, hold and fade out. */
