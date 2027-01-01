@@ -97,7 +97,7 @@ export class Soundtrack {
     // Rounds off the front line only; everything above this pitch is rolled away.
     this.mellow = ctx.createBiquadFilter();
     this.mellow.type = "lowpass";
-    this.mellow.frequency.value = 800;
+    this.mellow.frequency.value = 500;
     this.mellow.Q.value = 0.5;
     this.send(this.mellow);
 
@@ -131,10 +131,9 @@ export class Soundtrack {
     // A long crescendo: clock and high notes alone, then chords, then the full organ.
     const level = Math.min(1, bar / 14 + this.track * 0.07);
 
-    // The figure sounds mostly an octave down and is held long, so each note melts into the next.
+    // The figure sits far back: an octave down, swelling in slowly so no note has a hard start.
     const note = FIGURES[this.track % FIGURES.length][eighth];
-    this.pipe(t, freq(note - 12), STEP * 3.5, 0.012 + 0.008 * level, 0.22, this.flute, this.mellow);
-    this.pipe(t, freq(note), STEP * 3.5, 0.002 + 0.003 * level, 0.3, this.flute, this.mellow);
+    this.pipe(t, freq(note - 12), STEP * 4, 0.004 + 0.003 * level, STEP * 1.5, this.flute, this.mellow);
 
     if (eighth === 0) {
       if (bar >= 2 || this.track > 0) {
