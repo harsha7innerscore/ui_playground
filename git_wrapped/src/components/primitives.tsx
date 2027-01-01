@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { nf } from "@/lib/format";
-import { useCountUp } from "./hooks";
+import { Confetti } from "./Confetti";
 import type { Theme } from "./themes";
 
 export function Reveal({ delay = 0, children, className }: { delay?: number; children: React.ReactNode; className?: string }) {
@@ -26,7 +26,8 @@ export function CardFrame({ theme, eyebrow, title, children }: { theme: Theme; e
       className="relative flex h-full w-full flex-col justify-between overflow-hidden px-[8cqw] pb-[9cqw] pt-[20cqw]"
       style={{ background: theme.bg, color: theme.ink }}
     >
-      <div aria-hidden className="pointer-events-none absolute -right-[30cqw] -top-[20cqw] h-[90cqw] w-[90cqw] rounded-full opacity-40 blur-[8cqw]" style={{ background: theme.glow }} />
+      <div aria-hidden className="drift pointer-events-none absolute -right-[30cqw] -top-[20cqw] h-[90cqw] w-[90cqw] rounded-full opacity-40 blur-[8cqw]" style={{ background: theme.glow }} />
+      <div aria-hidden className="drift pointer-events-none absolute -bottom-[25cqw] -left-[30cqw] h-[75cqw] w-[75cqw] rounded-full opacity-50 blur-[10cqw]" style={{ background: theme.glow, animationDirection: "alternate-reverse" }} />
       <Reveal className="relative">
         <p className="text-[3.6cqw] font-bold uppercase tracking-[0.22em]" style={{ color: theme.muted }}>{eyebrow}</p>
         <h2 className="sr-only">{title}</h2>
@@ -36,14 +37,39 @@ export function CardFrame({ theme, eyebrow, title, children }: { theme: Theme; e
   );
 }
 
-export function BigNumber({ value, active, theme, label }: { value: number; active: boolean; theme: Theme; label: string }) {
-  const n = useCountUp(value, active);
-  const size = `${Math.min(38, 84 / (nf.format(value).length * 0.6))}cqw`;
+/** A slot-machine reel: spins past two full turns before stopping on its digit. */
+function Reel({ digit, order, spin }: { digit: number; order: number; spin: boolean }) {
+  const stop = 20 + digit;
   return (
-    <div>
-      <span className="sr-only">{`${nf.format(value)} ${label}`}</span>
-      <div aria-hidden className="num" style={{ fontSize: size, color: theme.ink }}>{nf.format(n)}</div>
+    <span className="inline-block h-[1em] overflow-hidden align-top">
+      <motion.span
+        className="flex flex-col"
+        initial={spin ? { y: "0em" } : false}
+        animate={{ y: `-${stop}em` }}
+        transition={{ duration: 0.9 + order * 0.16, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+      >
+        {Array.from({ length: stop + 1 }, (_, i) => (
+          <span key={i} className="block h-[1em] leading-[1em]">{i % 10}</span>
+        ))}
+      </motion.span>
+    </span>
+  );
+}
+
+export function BigNumber({ value, theme, label }: { value: number; theme: Theme; label: string }) {
+  const reduce = useReducedMotion();
+  const text = nf.format(value);
+  const size = `${Math.min(38, 84 / (text.length * 0.6))}cqw`;
+  return (
+    <div className="relative">
+      <span className="sr-only">{`${text} ${label}`}</span>
+      <div aria-hidden className="num whitespace-nowrap" style={{ fontSize: size, color: theme.ink, lineHeight: 1 }}>
+        {Array.from(text).map((ch, i) =>
+          /\d/.test(ch) ? <Reel key={i} digit={Number(ch)} order={i} spin={!reduce} /> : <span key={i} className="inline-block h-[1em] align-top leading-[1em]">{ch}</span>,
+        )}
+      </div>
       <p aria-hidden className="mt-[3cqw] text-[6.2cqw] font-bold leading-tight tracking-tight">{label}</p>
+      <Confetti delay={1.3} />
     </div>
   );
 }

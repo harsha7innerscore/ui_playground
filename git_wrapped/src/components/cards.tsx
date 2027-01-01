@@ -10,7 +10,7 @@ export interface CardDef {
   id: string;
   title: string;
   theme: ThemeKey;
-  render: (ctx: { data: WrappedData; active: boolean; theme: Theme; actions: React.ReactNode }) => React.ReactNode;
+  render: (ctx: { data: WrappedData; theme: Theme; actions: React.ReactNode }) => React.ReactNode;
 }
 
 const VIBE_BLURB: Record<string, string> = {
@@ -73,9 +73,9 @@ export function buildCards(data: WrappedData): CardDef[] {
     id: "commits",
     title: "Commits",
     theme: "commits",
-    render: ({ theme, active, data: d }) => (
+    render: ({ theme, data: d }) => (
       <CardFrame theme={theme} eyebrow="Commits" title={`${nf.format(d.commits.total)} commits`}>
-        <BigNumber value={d.commits.total} active={active} theme={theme} label={`commits in ${d.year}`} />
+        <BigNumber value={d.commits.total} theme={theme} label={`commits in ${d.year}`} />
         <Reveal delay={0.5}><p className="text-[5.2cqw] font-semibold leading-snug">{commitsTagline(d)}</p></Reveal>
         <Reveal delay={0.7}><Chip theme={theme}>{d.commits.vibe}</Chip></Reveal>
         <PartialNote data={d} theme={theme} />
@@ -117,9 +117,9 @@ export function buildCards(data: WrappedData): CardDef[] {
       id: "prs",
       title: "Pull requests",
       theme: "prs",
-      render: ({ theme, active, data: d }) => (
+      render: ({ theme, data: d }) => (
         <CardFrame theme={theme} eyebrow="Pull requests" title={`${nf.format(d.pullRequests.total)} pull requests`}>
-          <BigNumber value={d.pullRequests.total} active={active} theme={theme} label="pull requests opened" />
+          <BigNumber value={d.pullRequests.total} theme={theme} label="pull requests opened" />
           <div className="grid grid-cols-2 gap-[5cqw]">
             <Stat theme={theme} delay={0.5} label="Merged" value={pct(d.pullRequests.mergeRate)} />
             <Stat theme={theme} delay={0.6} label="Median time to merge" value={formatHours(d.pullRequests.medianHoursToMerge)} />
@@ -137,9 +137,9 @@ export function buildCards(data: WrappedData): CardDef[] {
         id: "biggest",
         title: "Biggest PR",
         theme: "biggest",
-        render: ({ theme, active }) => (
+        render: ({ theme }) => (
           <CardFrame theme={theme} eyebrow="Biggest pull request" title="Your biggest pull request">
-            <BigNumber value={big.lines} active={active} theme={theme} label="lines changed" />
+            <BigNumber value={big.lines} theme={theme} label="lines changed" />
             <Reveal delay={0.5}>
               <p className="text-[6cqw] font-extrabold leading-tight tracking-tight">&ldquo;{big.title}&rdquo;</p>
               <p className="mt-[2cqw] text-[4.2cqw] font-semibold" style={{ color: theme.muted }}>{big.repo}</p>
@@ -155,7 +155,7 @@ export function buildCards(data: WrappedData): CardDef[] {
       id: "reviews",
       title: "Reviews",
       theme: "reviews",
-      render: ({ theme, active, data: d }) => {
+      render: ({ theme, data: d }) => {
         const r = d.reviews;
         const parts = [
           { k: "Approved", v: r.approved, o: 1 },
@@ -164,7 +164,7 @@ export function buildCards(data: WrappedData): CardDef[] {
         ];
         return (
           <CardFrame theme={theme} eyebrow="Reviews" title={`${nf.format(r.total)} reviews`}>
-            <BigNumber value={r.total} active={active} theme={theme} label="reviews submitted" />
+            <BigNumber value={r.total} theme={theme} label="reviews submitted" />
             <Reveal delay={0.5}>
               <div role="img" aria-label={parts.map((p) => `${p.k} ${p.v}`).join(", ")}>
                 <div className="flex h-[6cqw] overflow-hidden rounded-full" style={{ background: theme.track }} aria-hidden>

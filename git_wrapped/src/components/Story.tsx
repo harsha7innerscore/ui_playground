@@ -87,12 +87,12 @@ export function Story({ data }: { data: WrappedData }) {
                 key={card.id}
                 custom={dir}
                 className="absolute inset-0"
-                initial={reduce ? { opacity: 0 } : { opacity: 0, x: dir * 40, scale: 0.98 }}
-                animate={{ opacity: 1, x: 0, scale: 1 }}
-                exit={reduce ? { opacity: 0 } : { opacity: 0, x: dir * -40, scale: 0.98 }}
-                transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, x: `${dir * 100}%`, rotate: dir * 12, scale: 0.8 }}
+                animate={{ opacity: 1, x: "0%", rotate: 0, scale: 1 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, x: `${dir * -60}%`, rotate: dir * -8, scale: 0.85 }}
+                transition={reduce ? { duration: 0.2 } : { type: "spring", stiffness: 260, damping: 24 }}
               >
-                {card.render({ data, active: true, theme, actions: <SummaryActions data={data} onReplay={() => jump(0)} /> })}
+                {card.render({ data, theme, actions: <SummaryActions data={data} onReplay={() => jump(0)} /> })}
               </motion.div>
             </AnimatePresence>
           </div>

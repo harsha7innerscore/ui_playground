@@ -38,3 +38,6 @@ body {
 
 .eq-bar { height: 4cqw; transform-origin: center; animation: eq 0.54s ease-in-out infinite alternate; }
 @keyframes eq { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
+
+.drift { animation: drift 7s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(-14cqw, 12cqw) scale(1.2); } }
