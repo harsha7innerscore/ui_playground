@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aggregate, longestStreak } from "@/lib/aggregate";
+import { aggregate, longestStreak, totalActivity } from "@/lib/aggregate";
 import { pickPersona } from "@/lib/personas";
 import { defaultYear, isValidUsername, parseYear } from "@/lib/dates";
 import { mockContributions } from "@/lib/mock";
@@ -70,6 +70,13 @@ describe("aggregate", () => {
     expect(z.commits.busiestDay).toBeNull();
     expect(z.pullRequests.largest).toBeNull();
     expect(z.persona.id).toBe("steady-builder");
+  });
+});
+
+describe("totalActivity", () => {
+  it("is non-zero when all activity is private", () => {
+    const d = aggregate(base({ totals: { contributions: 40, commits: 0, pullRequests: 0, reviews: 0, restricted: 40 }, commitsByRepo: [], pullRequests: [], reviews: [] }));
+    expect(totalActivity(d)).toBe(40);
   });
 });
 

@@ -136,5 +136,6 @@ export function aggregate(raw: RawContributions, opts: { demo?: boolean } = {}):
 }
 
 export function totalActivity(d: WrappedData): number {
-  return d.commits.total + d.pullRequests.total + d.reviews.total;
+  // Private-only users have zero visible commits but still a non-zero profile total.
+  return Math.max(d.contributions, d.commits.total + d.pullRequests.total + d.reviews.total);
 }
