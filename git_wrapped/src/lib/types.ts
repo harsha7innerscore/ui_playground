@@ -68,6 +68,8 @@ export interface WrappedData {
   approximate: boolean;
   /** Same total as the GitHub profile graph, including private activity the user has chosen to show. */
   contributions: number;
+  /** Days in the year with at least one contribution. */
+  activeDays: number;
   commits: {
     total: number;
     perWeek: number;

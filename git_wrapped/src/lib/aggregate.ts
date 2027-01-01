@@ -98,6 +98,7 @@ export function aggregate(raw: RawContributions, opts: { demo?: boolean } = {}):
     demo: Boolean(opts.demo),
     approximate: prs.length < totals.pullRequests || rv.length < totals.reviews,
     contributions: totals.contributions,
+    activeDays: raw.calendar.filter((d) => d.count > 0 && d.date.startsWith(`${raw.year}-`)).length,
     commits: {
       total: totals.commits,
       perWeek: Math.round((totals.commits / weeks) * 10) / 10,

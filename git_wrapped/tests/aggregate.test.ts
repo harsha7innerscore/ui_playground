@@ -39,6 +39,7 @@ describe("aggregate", () => {
   const d = aggregate(base());
   it("uses API totals", () => {
     expect(d.contributions).toBe(15);
+    expect(d.activeDays).toBe(3);
     expect(d.commits.total).toBe(10);
     expect(d.pullRequests.total).toBe(2);
     expect(d.reviews.total).toBe(3);
