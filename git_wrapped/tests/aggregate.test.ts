@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { aggregate, longestStreak, totalActivity } from "@/lib/aggregate";
 import { topLanguages } from "@/lib/languages";
+import { THEMES } from "@/components/themes";
 import { pickPersona } from "@/lib/personas";
 import { defaultYear, monthRanges, isValidUsername, parseYear } from "@/lib/dates";
 import { mockContributions } from "@/lib/mock";
@@ -93,6 +94,13 @@ describe("topLanguages", () => {
     expect(out[0].share).toBeCloseTo(0.9);
   });
   it("is empty without language data", () => expect(topLanguages([{ repo: "a/b", count: 3 }])).toEqual([]));
+});
+
+describe("card themes", () => {
+  it("never reuses a background pattern", () => {
+    const arts = Object.values(THEMES).map((t) => t.art);
+    expect(new Set(arts).size).toBe(arts.length);
+  });
 });
 
 describe("pickPersona", () => {

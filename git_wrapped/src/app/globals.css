@@ -63,6 +63,17 @@ body {
 .backdrop-waves { background: radial-gradient(circle at 50% 0, transparent 5cqw, var(--art) 5cqw 7cqw, transparent 7cqw) 0 0 / 14cqw 9cqw; animation: slide-waves 3s linear infinite; }
 .backdrop-dots { background: radial-gradient(var(--art) 35%, transparent 37%) 0 0 / 7cqw 7cqw; animation: slide-dots 3s linear infinite; }
 .backdrop-stripes { background: repeating-linear-gradient(45deg, var(--art) 0 5cqw, transparent 5cqw 12cqw); animation: pulse-art 3s ease-in-out infinite alternate; }
+/* One pattern per card: none is reused. */
+.backdrop-zigzag { background: linear-gradient(135deg, var(--art) 25%, transparent 25%) -6cqw 0 / 12cqw 12cqw, linear-gradient(225deg, var(--art) 25%, transparent 25%) -6cqw 0 / 12cqw 12cqw, linear-gradient(315deg, var(--art) 25%, transparent 25%) 0 0 / 12cqw 12cqw, linear-gradient(45deg, var(--art) 25%, transparent 25%) 0 0 / 12cqw 12cqw; animation: slide-zigzag 4s linear infinite; }
+.backdrop-grid { background: linear-gradient(var(--art) 0.8cqw, transparent 0.8cqw) 0 0 / 11cqw 11cqw, linear-gradient(90deg, var(--art) 0.8cqw, transparent 0.8cqw) 0 0 / 11cqw 11cqw; animation: slide-grid 5s linear infinite; }
+.backdrop-bubbles { background: radial-gradient(circle, transparent 5cqw, var(--art) 5cqw 6cqw, transparent 6cqw) 0 0 / 22cqw 22cqw, radial-gradient(circle, var(--art) 2.5cqw, transparent 2.7cqw) 11cqw 11cqw / 22cqw 22cqw; animation: rise 7s linear infinite; }
+.backdrop-spiral { background: repeating-conic-gradient(from 0deg at 70% 25%, var(--art) 0deg 12deg, transparent 12deg 36deg), repeating-radial-gradient(circle at 70% 25%, transparent 0 7cqw, var(--art) 7cqw 9cqw); animation: breathe 5s ease-in-out infinite alternate; transform-origin: 70% 25%; }
+.backdrop-triangles { background: conic-gradient(from 150deg at 50% 25%, var(--art) 60deg, transparent 60deg) 0 0 / 14cqw 12cqw; animation: slide-triangles 4s linear infinite; }
+@keyframes slide-zigzag { to { transform: translateX(12cqw); } }
+@keyframes slide-grid { to { transform: translate(-11cqw, 11cqw); } }
+@keyframes rise { to { transform: translateY(-22cqw); } }
+@keyframes breathe { to { transform: rotate(25deg) scale(1.15); } }
+@keyframes slide-triangles { to { transform: translate(14cqw, -12cqw); } }
 @keyframes spin-slow { to { transform: rotate(360deg); } }
 @keyframes pulse-art { to { transform: scale(1.12); } }
 @keyframes slide-art { to { transform: translate(16cqw, 16cqw); } }

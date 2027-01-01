@@ -21,11 +21,11 @@ export const THEMES = {
   prs: light("linear-gradient(165deg,#ffb3e1 0%,#ff4fa3 100%)", "#ff1f8f", "rings"),
   biggest: light("linear-gradient(165deg,#e4c9ff 0%,#a56bff 100%)", "#7c2dff", "checker"),
   reviews: light("linear-gradient(165deg,#8dffd6 0%,#17cfff 100%)", "#00a8ff", "dots"),
-  vibe: light("linear-gradient(165deg,#ffc2a8 0%,#ff5a5f 100%)", "#ff2d55", "sunburst"),
-  repos: light("linear-gradient(165deg,#fff53d 0%,#9be21a 100%)", "#6fd000", "checker"),
-  languages: dark("linear-gradient(165deg,#0b1026 0%,#0a6c74 100%)", "#2dd4bf", "dots"),
-  persona: dark("linear-gradient(165deg,#1a0b4d 0%,#7a0f8c 100%)", "#e23cff", "sunburst"),
-  summary: dark("linear-gradient(165deg,#0b0b0f 0%,#052e1a 100%)", "#22c55e", "rings"),
+  vibe: light("linear-gradient(165deg,#ffc2a8 0%,#ff5a5f 100%)", "#ff2d55", "zigzag"),
+  repos: light("linear-gradient(165deg,#fff53d 0%,#9be21a 100%)", "#6fd000", "grid"),
+  languages: dark("linear-gradient(165deg,#0b1026 0%,#0a6c74 100%)", "#2dd4bf", "bubbles"),
+  persona: dark("linear-gradient(165deg,#1a0b4d 0%,#7a0f8c 100%)", "#e23cff", "spiral"),
+  summary: dark("linear-gradient(165deg,#0b0b0f 0%,#052e1a 100%)", "#22c55e", "triangles"),
 } satisfies Record<string, Theme>;
 
 export type ThemeKey = keyof typeof THEMES;
