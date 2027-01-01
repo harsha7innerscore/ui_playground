@@ -17,7 +17,7 @@ npm run dev        # http://localhost:3100
 npm test           # vitest, aggregation + persona logic
 npm run typecheck && npm run lint
 ```
-Set `GITHUB_TOKEN` in `.env.local` for real data. Without it the app serves deterministic demo data.
+Set `GITHUB_TOKEN` in `.env.local` for real data. Without it the app serves deterministic demo data. Organization and private work needs a classic token (see `.env.example`).
 
 ## Task Management & Git Integration
 When todos created:
