@@ -98,10 +98,10 @@ export function Story({ data }: { data: WrappedData }) {
           </button>
 
           <div aria-live="polite" className="absolute inset-0" style={{ perspective: "1200px" }}>
-            <AnimatePresence initial={false} custom={{ dir, index }}>
+            <AnimatePresence initial={false} custom={{ dir, id: card.id }}>
               <motion.div
                 key={card.id}
-                custom={{ dir, index }}
+                custom={{ dir, id: card.id }}
                 className="absolute inset-0 overflow-hidden"
                 variants={reduce ? fadeVariants : cardVariants}
                 initial="enter"

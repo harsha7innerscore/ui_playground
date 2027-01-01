@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { aggregate, longestStreak, totalActivity } from "@/lib/aggregate";
 import { topLanguages } from "@/lib/languages";
 import { THEMES } from "@/components/themes";
+import { ENTRANCES } from "@/components/transitions";
 import { pickPersona } from "@/lib/personas";
 import { defaultYear, monthRanges, isValidUsername, parseYear } from "@/lib/dates";
 import { mockContributions } from "@/lib/mock";
@@ -100,6 +101,14 @@ describe("card themes", () => {
   it("never reuses a background pattern", () => {
     const arts = Object.values(THEMES).map((t) => t.art);
     expect(new Set(arts).size).toBe(arts.length);
+  });
+});
+
+describe("card transitions", () => {
+  it("has a different entrance for every card", () => {
+    const ids = Object.keys(THEMES);
+    expect(Object.keys(ENTRANCES).sort()).toEqual([...ids].sort());
+    expect(new Set(ids.map((id) => JSON.stringify(ENTRANCES[id](1)))).size).toBe(ids.length);
   });
 });
 
