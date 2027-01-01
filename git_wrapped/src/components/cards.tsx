@@ -3,6 +3,7 @@
 import { MONTHS, WEEKDAYS } from "@/lib/dates";
 import { formatDate, formatHours, nf, pct } from "@/lib/format";
 import type { WrappedData } from "@/lib/types";
+import { SummaryCard } from "./SummaryCard";
 import { BigNumber, Bars, CardFrame, Chip, Reveal, Stat } from "./primitives";
 import { THEMES, type Theme, type ThemeKey } from "./themes";
 
@@ -293,33 +294,7 @@ export function buildCards(data: WrappedData): CardDef[] {
     id: "summary",
     title: "Summary",
     theme: "summary",
-    render: ({ theme, data: d, actions }) => (
-      <CardFrame theme={theme} eyebrow={`Git Wrapped ${d.year}`} title="Summary">
-        <Reveal delay={0.1}>
-          <div className="flex items-center gap-[4cqw]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={d.user.avatarUrl} alt="" width={96} height={96} className="h-[16cqw] w-[16cqw] rounded-full border-[0.8cqw] border-white/80 object-cover" />
-            <div>
-              <p className="text-[5.4cqw] font-extrabold">@{d.user.login}</p>
-              <p className="text-[4cqw] font-semibold" style={{ color: "#a3e635" }}>{d.persona.label}</p>
-              <p className="text-[4cqw] font-semibold">{nf.format(d.contributions)} contributions</p>
-            </div>
-          </div>
-        </Reveal>
-        <div className="grid gap-[4cqw]">
-          {[["Commits", d.commits.total], ["Pull requests", d.pullRequests.total], ["Reviews", d.reviews.total]].map(([k, v], i) => (
-            <Reveal key={k} delay={0.25 + i * 0.12}>
-              <div className="flex items-baseline justify-between border-b border-white/15 pb-[3cqw]">
-                <span className="text-[4.6cqw] font-semibold" style={{ color: theme.muted }}>{k}</span>
-                <span className="num text-[15cqw]" style={{ color: "#a3e635" }}>{nf.format(v as number)}</span>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-        <PartialNote data={d} theme={theme} />
-        <div className="relative z-20">{actions}</div>
-      </CardFrame>
-    ),
+    render: (props) => <SummaryCard {...props} />,
   });
 
   return cards;

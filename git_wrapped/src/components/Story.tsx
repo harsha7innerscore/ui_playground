@@ -112,7 +112,7 @@ export function Story({ data }: { data: WrappedData }) {
             </AnimatePresence>
           </div>
 
-          <div aria-hidden className="absolute inset-x-0 z-20 flex" style={{ top: "12cqw", bottom: isLast ? "58cqw" : "0" }}>
+          <div aria-hidden className="absolute inset-x-0 z-20 flex" style={{ top: "12cqw", bottom: isLast ? "42cqw" : "0" }}>
             <button type="button" tabIndex={-1} className="h-full w-1/3 cursor-w-resize" onClick={() => go(-1)} />
             <button type="button" tabIndex={-1} className="h-full w-2/3 cursor-e-resize" onClick={() => go(1)} />
           </div>
