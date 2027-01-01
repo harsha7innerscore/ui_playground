@@ -28,6 +28,7 @@ export class Soundtrack {
   private ctx: AudioContext | null = null;
   private out: GainNode | null = null;
   private hall: ConvolverNode | null = null;
+  private soft: BiquadFilterNode | null = null;
   private organ: PeriodicWave | null = null;
   private noise: AudioBuffer | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
@@ -92,6 +93,13 @@ export class Soundtrack {
     wet.gain.value = 0.7;
     this.hall.connect(wet).connect(this.out);
 
+    // Takes the treble off the high repeating line; the rest of the organ bypasses it.
+    this.soft = ctx.createBiquadFilter();
+    this.soft.type = "lowpass";
+    this.soft.frequency.value = 1100;
+    this.soft.Q.value = 0.5;
+    this.send(this.soft);
+
     // Drawbar-style organ: octaves and fifths stacked over the fundamental.
     const partials = [0, 1, 0.7, 0.45, 0.5, 0.1, 0.35, 0, 0.3, 0, 0.12, 0, 0.15, 0, 0, 0, 0.1];
     this.organ = ctx.createPeriodicWave(new Float32Array(partials.length), Float32Array.from(partials));
@@ -120,8 +128,8 @@ export class Soundtrack {
     const level = Math.min(1, bar / 14 + this.track * 0.07);
 
     const note = FIGURES[this.track % FIGURES.length][eighth];
-    this.pipe(t, freq(note), STEP * 1.3, 0.035 + 0.035 * level, 0.02);
-    if (level > 0.6) this.pipe(t, freq(note - 12), STEP * 1.3, 0.04 * level, 0.02);
+    this.pipe(t, freq(note), STEP * 1.3, 0.035 + 0.035 * level, 0.12, this.soft);
+    if (level > 0.6) this.pipe(t, freq(note - 12), STEP * 1.3, 0.04 * level, 0.12, this.soft);
 
     if (eighth === 0) {
       if (bar >= 2 || this.track > 0) {
@@ -136,14 +144,15 @@ export class Soundtrack {
   }
 
   /** An organ note: two slightly detuned ranks that swell in, hold and fade out. */
-  private pipe(t: number, hz: number, length: number, level: number, attack = 0.5): void {
+  private pipe(t: number, hz: number, length: number, level: number, attack = 0.5, into: AudioNode | null = null): void {
     if (!this.ctx || !this.organ) return;
     const gain = this.ctx.createGain();
     gain.gain.setValueAtTime(0, t);
     gain.gain.linearRampToValueAtTime(level, t + attack);
-    gain.gain.setValueAtTime(level, t + Math.max(attack, length - 0.4));
+    gain.gain.setValueAtTime(level, t + Math.max(attack, length - Math.min(0.4, length / 2)));
     gain.gain.linearRampToValueAtTime(0, t + length);
-    this.send(gain);
+    if (into) gain.connect(into);
+    else this.send(gain);
     for (const cents of [-5, 5]) {
       const osc = this.ctx.createOscillator();
       osc.setPeriodicWave(this.organ);
