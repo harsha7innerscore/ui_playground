@@ -46,7 +46,7 @@ export function buildCards(data: WrappedData): CardDef[] {
     title: "Intro",
     theme: "intro",
     render: ({ theme, data: d }) => (
-      <CardFrame theme={theme} eyebrow="Git Wrapped" title={`${d.user.login}'s ${d.year} in code`} sticker={{ text: "Press play!", color: "#ffd23f" }}>
+      <CardFrame theme={theme} eyebrow="Git Wrapped" title={`${d.user.login}'s ${d.year} in code`}>
         <Reveal delay={0.1}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={d.user.avatarUrl} alt="" width={120} height={120} className="h-[26cqw] w-[26cqw] rounded-full border-[1cqw] border-black/90 bg-white/60 object-cover" />
@@ -74,7 +74,7 @@ export function buildCards(data: WrappedData): CardDef[] {
     title: "Commits",
     theme: "commits",
     render: ({ theme, data: d }) => (
-      <CardFrame theme={theme} eyebrow="Commits" title={`${nf.format(d.commits.total)} commits`} sticker={{ text: d.commits.total < 10 ? "New!" : "Ship it!", color: "#3dd6ff" }}>
+      <CardFrame theme={theme} eyebrow="Commits" title={`${nf.format(d.commits.total)} commits`}>
         <BigNumber value={d.commits.total} theme={theme} label={`commits in ${d.year}`} />
         <Reveal delay={0.5}><p className="text-[5.2cqw] font-semibold leading-snug">{commitsTagline(d)}</p></Reveal>
         <Reveal delay={0.7}><Chip theme={theme}>{d.commits.vibe}</Chip></Reveal>
@@ -90,7 +90,7 @@ export function buildCards(data: WrappedData): CardDef[] {
       title: "Rhythm",
       theme: "rhythm",
       render: ({ theme, data: d }) => (
-        <CardFrame theme={theme} eyebrow="Your rhythm" title="Activity rhythm" sticker={{ text: `${d.commits.longestStreak} day streak`, color: "#ffd23f" }}>
+        <CardFrame theme={theme} eyebrow="Your rhythm" title="Activity rhythm">
           <Reveal delay={0.1}>
             <p className="text-[4.4cqw] font-semibold" style={{ color: theme.muted }}>Busiest day</p>
             <p className="num mt-[1cqw] text-[15cqw]" style={{ lineHeight: 0.95 }}>{formatDate(bd.date)}</p>
@@ -118,7 +118,7 @@ export function buildCards(data: WrappedData): CardDef[] {
       title: "Pull requests",
       theme: "prs",
       render: ({ theme, data: d }) => (
-        <CardFrame theme={theme} eyebrow="Pull requests" title={`${nf.format(d.pullRequests.total)} pull requests`} sticker={{ text: `${pct(d.pullRequests.mergeRate)} merged`, color: "#7cff6b" }}>
+        <CardFrame theme={theme} eyebrow="Pull requests" title={`${nf.format(d.pullRequests.total)} pull requests`}>
           <BigNumber value={d.pullRequests.total} theme={theme} label="pull requests opened" />
           <div className="grid grid-cols-2 gap-[5cqw]">
             <Stat theme={theme} delay={0.5} label="Merged" value={pct(d.pullRequests.mergeRate)} />
@@ -138,7 +138,7 @@ export function buildCards(data: WrappedData): CardDef[] {
         title: "Biggest PR",
         theme: "biggest",
         render: ({ theme }) => (
-          <CardFrame theme={theme} eyebrow="Biggest pull request" title="Your biggest pull request" sticker={{ text: "Chonky!", color: "#ff8fc7" }}>
+          <CardFrame theme={theme} eyebrow="Biggest pull request" title="Your biggest pull request">
             <BigNumber value={big.lines} theme={theme} label="lines changed" />
             <Reveal delay={0.5}>
               <p className="text-[6cqw] font-extrabold leading-tight tracking-tight">&ldquo;{big.title}&rdquo;</p>
@@ -163,7 +163,7 @@ export function buildCards(data: WrappedData): CardDef[] {
           { k: "Commented", v: r.commented, o: 0.3 },
         ];
         return (
-          <CardFrame theme={theme} eyebrow="Reviews" title={`${nf.format(r.total)} reviews`} sticker={{ text: "LGTM", color: "#ffd23f" }}>
+          <CardFrame theme={theme} eyebrow="Reviews" title={`${nf.format(r.total)} reviews`}>
             <BigNumber value={r.total} theme={theme} label="reviews submitted" />
             <Reveal delay={0.5}>
               <div role="img" aria-label={parts.map((p) => `${p.k} ${p.v}`).join(", ")}>
@@ -193,7 +193,7 @@ export function buildCards(data: WrappedData): CardDef[] {
       title: "Reviewer vibe",
       theme: "vibe",
       render: ({ theme, data: d }) => (
-        <CardFrame theme={theme} eyebrow="Your review style" title={`Reviewer vibe: ${d.reviews.vibe}`} sticker={{ text: "Nit!", color: "#ffd23f" }}>
+        <CardFrame theme={theme} eyebrow="Your review style" title={`Reviewer vibe: ${d.reviews.vibe}`}>
           <Reveal delay={0.1}><p className="num text-[21cqw]">{d.reviews.vibe}</p></Reveal>
           <Reveal delay={0.35}><p className="text-[5.2cqw] font-semibold leading-snug">{VIBE_BLURB[d.reviews.vibe] ?? ""}</p></Reveal>
           {d.reviews.topReviewee && (
@@ -214,7 +214,7 @@ export function buildCards(data: WrappedData): CardDef[] {
       title: "Top repos",
       theme: "repos",
       render: ({ theme, data: d }) => (
-        <CardFrame theme={theme} eyebrow="Where you spent your year" title="Top repositories" sticker={{ text: "Top 3", color: "#ff8fc7" }}>
+        <CardFrame theme={theme} eyebrow="Where you spent your year" title="Top repositories">
           <ol className="grid gap-[5cqw]">
             {d.topRepos.map((r, i) => (
               <Reveal key={r.repo} delay={0.15 + i * 0.15}>
@@ -241,7 +241,7 @@ export function buildCards(data: WrappedData): CardDef[] {
     title: "Persona",
     theme: "persona",
     render: ({ theme, data: d }) => (
-      <CardFrame theme={theme} eyebrow="Your developer persona" title={`Persona: ${d.persona.label}`} sticker={{ text: "That's you", color: "#ff8fc7" }}>
+      <CardFrame theme={theme} eyebrow="Your developer persona" title={`Persona: ${d.persona.label}`}>
         <Reveal delay={0.1}><p className="num text-[22cqw]" style={{ color: "#a3e635" }}>{d.persona.label}</p></Reveal>
         <Reveal delay={0.35}><p className="text-[5.2cqw] font-semibold leading-snug">{d.persona.blurb}</p></Reveal>
         <Reveal delay={0.55}>

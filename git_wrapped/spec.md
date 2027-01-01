@@ -275,7 +275,7 @@ Legend: `[x]` done, `[ ]` not done. Goals are ordered by priority.
 
 ### Goal 2: Funkier, more playful UI with music and animation `[ ]` (partly done)
 
-- [x] Visual refresh: bolder type, stickers/emoji accents, sticker-style badges, wobbly shapes, per-card illustration. (stickers, tape, wobbly badges; no per-card illustration)
+- [x] Visual refresh: bolder type, stickers/emoji accents, sticker-style badges, wobbly shapes, per-card illustration. (wobbly badges; sticker bursts and tape were tried and removed; no per-card illustration)
 - [x] Richer animation: confetti on key numbers, number roll/slot-machine counters, parallax backgrounds, animated transitions between cards, auto-advance mode (opt-in). (confetti, rolling numbers, drifting colour, card transitions, opt-in auto-play)
 - [x] Background music with a mute toggle. Muted by default until the user interacts (browser autoplay rules); remembers choice in `localStorage`. Use royalty-free or self-generated tracks (Web Audio) so licensing is clean. Per-card sound cues (whoosh, ding on count-up end). (synthesised in `src/lib/soundtrack.ts`; on by default, starts at first tap or key)
 - [x] Haptics on mobile where supported.

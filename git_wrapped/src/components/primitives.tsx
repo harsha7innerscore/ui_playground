@@ -3,7 +3,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { nf } from "@/lib/format";
 import { Confetti } from "./Confetti";
-import { Sticker, type StickerDef } from "./Stickers";
 import type { Theme } from "./themes";
 
 export function Reveal({ delay = 0, children, className }: { delay?: number; children: React.ReactNode; className?: string }) {
@@ -20,7 +19,7 @@ export function Reveal({ delay = 0, children, className }: { delay?: number; chi
   );
 }
 
-export function CardFrame({ theme, eyebrow, title, sticker, children }: { theme: Theme; eyebrow: string; title: string; sticker?: StickerDef; children: React.ReactNode }) {
+export function CardFrame({ theme, eyebrow, title, children }: { theme: Theme; eyebrow: string; title: string; children: React.ReactNode }) {
   return (
     <section
       aria-label={title}
@@ -29,12 +28,11 @@ export function CardFrame({ theme, eyebrow, title, sticker, children }: { theme:
     >
       <div aria-hidden className="drift pointer-events-none absolute -right-[30cqw] -top-[20cqw] h-[90cqw] w-[90cqw] rounded-full opacity-40 blur-[8cqw]" style={{ background: theme.glow }} />
       <div aria-hidden className="drift pointer-events-none absolute -bottom-[25cqw] -left-[30cqw] h-[75cqw] w-[75cqw] rounded-full opacity-50 blur-[10cqw]" style={{ background: theme.glow, animationDirection: "alternate-reverse" }} />
-      <Reveal className={`relative ${sticker ? "pr-[22cqw]" : ""}`}>
+      <Reveal className="relative">
         <p className="text-[3.6cqw] font-bold uppercase tracking-[0.22em]" style={{ color: theme.muted }}>{eyebrow}</p>
         <h2 className="sr-only">{title}</h2>
       </Reveal>
       <div className="relative flex flex-1 flex-col justify-center gap-[6cqw]">{children}</div>
-      {sticker && <Sticker {...sticker} className="right-[5cqw] top-[21cqw] h-[22cqw] w-[22cqw] text-[4.2cqw]" />}
     </section>
   );
 }

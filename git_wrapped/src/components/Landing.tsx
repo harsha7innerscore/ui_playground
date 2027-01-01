@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { isValidUsername } from "@/lib/dates";
-import { Sticker } from "./Stickers";
 
 const PREVIEW = [
   { bg: "linear-gradient(160deg,#fde68a,#fb923c)", label: "Commits", n: "1,423" },
@@ -102,7 +101,6 @@ export function Landing({ initialYear, maxYear }: { initialYear: number; maxYear
                 <span className="num text-7xl">{c.n}</span>
               </div>
             ))}
-            <Sticker text="Now with sound!" color="#ffd23f" className="-right-2 -top-6 h-32 w-32 text-xl" />
           </div>
         </div>
       </div>
