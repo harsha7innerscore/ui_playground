@@ -36,13 +36,13 @@ body {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }
 
-.eq-bar { height: 4cqw; transform-origin: center; animation: eq 0.54s ease-in-out infinite alternate; }
+.eq-bar { height: 4cqw; transform-origin: center; animation: eq 0.6s ease-in-out infinite alternate; }
 @keyframes eq { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
 
 .drift { animation: drift 7s ease-in-out infinite alternate; }
 @keyframes drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(-14cqw, 12cqw) scale(1.2); } }
 
-.bop { animation: bop 0.54s ease-in-out infinite alternate; }
+.bop { animation: bop 0.6s ease-in-out infinite alternate; }
 @keyframes bop { from { transform: scale(0.94) rotate(-3deg); } to { transform: scale(1.04) rotate(3deg); } }
 .wobble { animation: wobble 1.6s ease-in-out infinite; }
 @keyframes wobble { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) scale(1.05); } }
