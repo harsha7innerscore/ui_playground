@@ -10,6 +10,8 @@ import { SummaryActions } from "./SummaryActions";
 import { THEMES } from "./themes";
 import { useSoundtrack } from "./useSoundtrack";
 
+const AUTO_PLAY_MS = 6000;
+
 export function Story({ data }: { data: WrappedData }) {
   const router = useRouter();
   const reduce = useReducedMotion();
@@ -17,6 +19,7 @@ export function Story({ data }: { data: WrappedData }) {
   const [[index, dir], setPos] = useState<[number, number]>([0, 1]);
   const last = cards.length - 1;
   const frameRef = useRef<HTMLDivElement>(null);
+  const [autoPlay, setAutoPlay] = useState(false);
 
   const { on: soundOn, toggle: toggleSound, ding } = useSoundtrack(index);
 
@@ -44,6 +47,14 @@ export function Story({ data }: { data: WrappedData }) {
   }, [go, router, toggleSound]);
 
   const card = cards[index];
+
+  // Opt-in only: stops itself on the last card.
+  useEffect(() => {
+    if (!autoPlay) return;
+    if (index === last) { setAutoPlay(false); return; }
+    const t = setTimeout(() => go(1), AUTO_PLAY_MS);
+    return () => clearTimeout(t);
+  }, [autoPlay, index, last, go]);
 
   // Chime as the big number on a card finishes counting.
   useEffect(() => {
@@ -79,6 +90,10 @@ export function Story({ data }: { data: WrappedData }) {
             {[0, 1, 2].map((i) => (
               <span key={i} aria-hidden className={soundOn ? "eq-bar" : "h-[0.8cqw]"} style={{ width: "1cqw", background: "currentColor", animationDelay: `${i * -0.21}s` }} />
             ))}
+          </button>
+
+          <button type="button" onClick={() => setAutoPlay((v) => !v)} aria-pressed={autoPlay} aria-label="Auto-play" title="Auto-play" disabled={isLast} className="absolute right-[26cqw] top-[10cqw] z-30 grid h-[9cqw] w-[9cqw] place-items-center rounded-full text-[3.6cqw] disabled:opacity-30" style={{ color: theme.ink, background: theme.track }}>
+            <span aria-hidden>{autoPlay ? "❚❚" : "▶"}</span>
           </button>
 
           <div aria-live="polite" className="absolute inset-0">
