@@ -97,8 +97,8 @@ export class Soundtrack {
     const partials = [0, 1, 0.7, 0.45, 0.5, 0.1, 0.35, 0, 0.3, 0, 0.12, 0, 0.15, 0, 0, 0, 0.1];
     this.organ = ctx.createPeriodicWave(new Float32Array(partials.length), Float32Array.from(partials));
 
-    // Nearly a pure tone, so the high repeating notes stay gentle.
-    this.flute = ctx.createPeriodicWave(new Float32Array(3), Float32Array.from([0, 1]));
+    // A stopped flute pipe: a little octave and fifth for organ colour, no bright upper partials.
+    this.flute = ctx.createPeriodicWave(new Float32Array(5), Float32Array.from([0, 1, 0.3, 0.12, 0.05]));
 
     this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const samples = this.noise.getChannelData(0);
@@ -123,9 +123,10 @@ export class Soundtrack {
     // A long crescendo: clock and high notes alone, then chords, then the full organ.
     const level = Math.min(1, bar / 14 + this.track * 0.07);
 
+    // The figure sounds mostly an octave down and is held long, so each note melts into the next.
     const note = FIGURES[this.track % FIGURES.length][eighth];
-    this.pipe(t, freq(note), STEP * 2, 0.011 + 0.009 * level, 0.14, this.flute);
-    if (level > 0.6) this.pipe(t, freq(note - 12), STEP * 2, 0.014 * level, 0.14, this.flute);
+    this.pipe(t, freq(note - 12), STEP * 3.5, 0.012 + 0.008 * level, 0.22, this.flute);
+    this.pipe(t, freq(note), STEP * 3.5, 0.002 + 0.003 * level, 0.3, this.flute);
 
     if (eighth === 0) {
       if (bar >= 2 || this.track > 0) {
