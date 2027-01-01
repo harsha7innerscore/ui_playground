@@ -28,9 +28,7 @@ export class Soundtrack {
   private ctx: AudioContext | null = null;
   private out: GainNode | null = null;
   private hall: ConvolverNode | null = null;
-  private mellow: BiquadFilterNode | null = null;
   private organ: PeriodicWave | null = null;
-  private flute: PeriodicWave | null = null;
   private noise: AudioBuffer | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
   private step = 0;
@@ -94,19 +92,9 @@ export class Soundtrack {
     wet.gain.value = 0.7;
     this.hall.connect(wet).connect(this.out);
 
-    // Rounds off the front line only; everything above this pitch is rolled away.
-    this.mellow = ctx.createBiquadFilter();
-    this.mellow.type = "lowpass";
-    this.mellow.frequency.value = 500;
-    this.mellow.Q.value = 0.5;
-    this.send(this.mellow);
-
     // Drawbar-style organ: octaves and fifths stacked over the fundamental.
     const partials = [0, 1, 0.7, 0.45, 0.5, 0.1, 0.35, 0, 0.3, 0, 0.12, 0, 0.15, 0, 0, 0, 0.1];
     this.organ = ctx.createPeriodicWave(new Float32Array(partials.length), Float32Array.from(partials));
-
-    // A stopped flute pipe: a little octave and fifth for organ colour, no bright upper partials.
-    this.flute = ctx.createPeriodicWave(new Float32Array(5), Float32Array.from([0, 1, 0.3, 0.12, 0.05]));
 
     this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const samples = this.noise.getChannelData(0);
@@ -131,9 +119,9 @@ export class Soundtrack {
     // A long crescendo: clock and high notes alone, then chords, then the full organ.
     const level = Math.min(1, bar / 14 + this.track * 0.07);
 
-    // The figure sits far back: an octave down, swelling in slowly so no note has a hard start.
     const note = FIGURES[this.track % FIGURES.length][eighth];
-    this.pipe(t, freq(note - 12), STEP * 4, 0.004 + 0.003 * level, STEP * 1.5, this.flute, this.mellow);
+    this.pipe(t, freq(note), STEP * 1.3, 0.035 + 0.035 * level, 0.02);
+    if (level > 0.6) this.pipe(t, freq(note - 12), STEP * 1.3, 0.04 * level, 0.02);
 
     if (eighth === 0) {
       if (bar >= 2 || this.track > 0) {
@@ -148,18 +136,17 @@ export class Soundtrack {
   }
 
   /** An organ note: two slightly detuned ranks that swell in, hold and fade out. */
-  private pipe(t: number, hz: number, length: number, level: number, attack = 0.5, wave = this.organ, into: AudioNode | null = null): void {
-    if (!this.ctx || !wave) return;
+  private pipe(t: number, hz: number, length: number, level: number, attack = 0.5): void {
+    if (!this.ctx || !this.organ) return;
     const gain = this.ctx.createGain();
     gain.gain.setValueAtTime(0, t);
     gain.gain.linearRampToValueAtTime(level, t + attack);
-    gain.gain.setValueAtTime(level, t + Math.max(attack, length - Math.min(0.4, length / 2)));
+    gain.gain.setValueAtTime(level, t + Math.max(attack, length - 0.4));
     gain.gain.linearRampToValueAtTime(0, t + length);
-    if (into) gain.connect(into);
-    else this.send(gain);
+    this.send(gain);
     for (const cents of [-5, 5]) {
       const osc = this.ctx.createOscillator();
-      osc.setPeriodicWave(wave);
+      osc.setPeriodicWave(this.organ);
       osc.frequency.value = hz;
       osc.detune.value = cents;
       osc.connect(gain);
