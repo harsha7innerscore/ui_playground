@@ -8,6 +8,7 @@ import type { WrappedData } from "@/lib/types";
 import { buildCards } from "./cards";
 import { SummaryActions } from "./SummaryActions";
 import { THEMES } from "./themes";
+import { useSoundtrack } from "./useSoundtrack";
 
 export function Story({ data }: { data: WrappedData }) {
   const router = useRouter();
@@ -16,6 +17,8 @@ export function Story({ data }: { data: WrappedData }) {
   const [[index, dir], setPos] = useState<[number, number]>([0, 1]);
   const last = cards.length - 1;
   const frameRef = useRef<HTMLDivElement>(null);
+
+  const { on: soundOn, toggle: toggleSound, ding } = useSoundtrack(index);
 
   const go = useCallback((delta: number) => {
     setPos(([i]) => {
@@ -34,12 +37,18 @@ export function Story({ data }: { data: WrappedData }) {
       else if (e.key === "ArrowLeft") go(-1);
       else if ((e.key === " " || e.key === "Enter") && !interactive) { e.preventDefault(); go(1); }
       else if (e.key === "Escape") router.push("/");
+      else if (e.key.toLowerCase() === "m") toggleSound();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [go, router]);
+  }, [go, router, toggleSound]);
 
   const card = cards[index];
+
+  // Chime as the big number on a card finishes counting.
+  useEffect(() => {
+    if (["commits", "prs", "biggest", "reviews", "persona"].includes(card.id)) ding(1.4);
+  }, [card.id, ding]);
   const theme = THEMES[card.theme];
   const isLast = index === last;
 
@@ -65,6 +74,12 @@ export function Story({ data }: { data: WrappedData }) {
           </ol>
 
           <Link href="/" aria-label="Close story" className="absolute right-[4cqw] top-[10cqw] z-30 grid h-[9cqw] w-[9cqw] place-items-center rounded-full text-[4.5cqw] font-bold" style={{ color: theme.ink, background: theme.track }}>✕</Link>
+
+          <button type="button" onClick={toggleSound} aria-pressed={soundOn} aria-label="Music" title="Music (M)" className="absolute right-[15cqw] top-[10cqw] z-30 flex h-[9cqw] w-[9cqw] items-center justify-center gap-[0.7cqw] rounded-full" style={{ color: theme.ink, background: theme.track }}>
+            {[0, 1, 2].map((i) => (
+              <span key={i} aria-hidden className={soundOn ? "eq-bar" : "h-[0.8cqw]"} style={{ width: "1cqw", background: "currentColor", animationDelay: `${i * -0.21}s` }} />
+            ))}
+          </button>
 
           <div aria-live="polite" className="absolute inset-0">
             <AnimatePresence initial={false} custom={dir} mode="popLayout">

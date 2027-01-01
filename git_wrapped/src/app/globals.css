@@ -35,3 +35,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }
+
+.eq-bar { height: 4cqw; transform-origin: center; animation: eq 0.54s ease-in-out infinite alternate; }
+@keyframes eq { from { transform: scaleY(0.3); } to { transform: scaleY(1); } }
