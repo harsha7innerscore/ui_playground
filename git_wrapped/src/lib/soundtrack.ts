@@ -28,6 +28,7 @@ export class Soundtrack {
   private ctx: AudioContext | null = null;
   private out: GainNode | null = null;
   private hall: ConvolverNode | null = null;
+  private mellow: BiquadFilterNode | null = null;
   private organ: PeriodicWave | null = null;
   private flute: PeriodicWave | null = null;
   private noise: AudioBuffer | null = null;
@@ -93,6 +94,13 @@ export class Soundtrack {
     wet.gain.value = 0.7;
     this.hall.connect(wet).connect(this.out);
 
+    // Rounds off the front line only; everything above this pitch is rolled away.
+    this.mellow = ctx.createBiquadFilter();
+    this.mellow.type = "lowpass";
+    this.mellow.frequency.value = 800;
+    this.mellow.Q.value = 0.5;
+    this.send(this.mellow);
+
     // Drawbar-style organ: octaves and fifths stacked over the fundamental.
     const partials = [0, 1, 0.7, 0.45, 0.5, 0.1, 0.35, 0, 0.3, 0, 0.12, 0, 0.15, 0, 0, 0, 0.1];
     this.organ = ctx.createPeriodicWave(new Float32Array(partials.length), Float32Array.from(partials));
@@ -125,8 +133,8 @@ export class Soundtrack {
 
     // The figure sounds mostly an octave down and is held long, so each note melts into the next.
     const note = FIGURES[this.track % FIGURES.length][eighth];
-    this.pipe(t, freq(note - 12), STEP * 3.5, 0.012 + 0.008 * level, 0.22, this.flute);
-    this.pipe(t, freq(note), STEP * 3.5, 0.002 + 0.003 * level, 0.3, this.flute);
+    this.pipe(t, freq(note - 12), STEP * 3.5, 0.012 + 0.008 * level, 0.22, this.flute, this.mellow);
+    this.pipe(t, freq(note), STEP * 3.5, 0.002 + 0.003 * level, 0.3, this.flute, this.mellow);
 
     if (eighth === 0) {
       if (bar >= 2 || this.track > 0) {
@@ -141,14 +149,15 @@ export class Soundtrack {
   }
 
   /** An organ note: two slightly detuned ranks that swell in, hold and fade out. */
-  private pipe(t: number, hz: number, length: number, level: number, attack = 0.5, wave = this.organ): void {
+  private pipe(t: number, hz: number, length: number, level: number, attack = 0.5, wave = this.organ, into: AudioNode | null = null): void {
     if (!this.ctx || !wave) return;
     const gain = this.ctx.createGain();
     gain.gain.setValueAtTime(0, t);
     gain.gain.linearRampToValueAtTime(level, t + attack);
     gain.gain.setValueAtTime(level, t + Math.max(attack, length - Math.min(0.4, length / 2)));
     gain.gain.linearRampToValueAtTime(0, t + length);
-    this.send(gain);
+    if (into) gain.connect(into);
+    else this.send(gain);
     for (const cents of [-5, 5]) {
       const osc = this.ctx.createOscillator();
       osc.setPeriodicWave(wave);
