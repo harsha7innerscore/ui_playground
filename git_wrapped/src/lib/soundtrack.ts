@@ -98,7 +98,7 @@ export class Soundtrack {
     this.organ = ctx.createPeriodicWave(new Float32Array(partials.length), Float32Array.from(partials));
 
     // Nearly a pure tone, so the high repeating notes stay gentle.
-    this.flute = ctx.createPeriodicWave(new Float32Array(3), Float32Array.from([0, 1, 0.08]));
+    this.flute = ctx.createPeriodicWave(new Float32Array(3), Float32Array.from([0, 1]));
 
     this.noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const samples = this.noise.getChannelData(0);
@@ -124,8 +124,8 @@ export class Soundtrack {
     const level = Math.min(1, bar / 14 + this.track * 0.07);
 
     const note = FIGURES[this.track % FIGURES.length][eighth];
-    this.pipe(t, freq(note), STEP * 1.8, 0.022 + 0.018 * level, 0.09, this.flute);
-    if (level > 0.6) this.pipe(t, freq(note - 12), STEP * 1.8, 0.022 * level, 0.09, this.flute);
+    this.pipe(t, freq(note), STEP * 2, 0.011 + 0.009 * level, 0.14, this.flute);
+    if (level > 0.6) this.pipe(t, freq(note - 12), STEP * 2, 0.014 * level, 0.14, this.flute);
 
     if (eighth === 0) {
       if (bar >= 2 || this.track > 0) {
