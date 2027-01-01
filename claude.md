@@ -10,12 +10,13 @@ Workspace: multiple UI/UX projects. Each project has own subfolder + configs.
 ## Global Development Workflow
 
 ### Task Management & Git Integration
-When todos created:
-1. After each todo completed, commit immediately
-2. Use completed todo text as commit message
-3. Follow conventional commit format when appropriate
-4. Atomic commits for clean history
-5. NEVER batch multiple completed todos before committing — commit after each
+**MANDATORY: one task = one commit.**
+1. A task is one requested change, however many files it touches. Example: "update the style of a component" edits two files, so both files go in one commit
+2. Commit as soon as the task is complete, before starting the next one
+3. NEVER split one task into per-file commits
+4. NEVER batch multiple tasks into one commit
+5. When todos are used, each todo that changes files counts as one task
+6. Use the task description as the commit message, in conventional commit format when appropriate
 
 ### Node.js Compatibility Requirements
 - **Target Node Version**: Node.js 18.20.4 (or latest stable 18.x)
