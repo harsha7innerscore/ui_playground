@@ -33,16 +33,3 @@ export function Sticker({ text, color, className }: StickerDef & { className: st
     </motion.div>
   );
 }
-
-/** A strip of sticky tape with text scrolling along it. */
-export function Tape({ words, className }: { words: string[]; className: string }) {
-  const run = `${words.join("  ✦  ")}  ✦  `;
-  return (
-    <div aria-hidden className={`pointer-events-none absolute z-10 overflow-hidden whitespace-nowrap bg-[#0a0a0a] font-extrabold text-[#fafaf7] ${className}`}>
-      <div className="marquee inline-block">
-        <span className="whitespace-pre">{run.repeat(3)}</span>
-        <span className="whitespace-pre">{run.repeat(3)}</span>
-      </div>
-    </div>
-  );
-}

@@ -3,7 +3,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { nf } from "@/lib/format";
 import { Confetti } from "./Confetti";
-import { Sticker, Tape, type StickerDef } from "./Stickers";
+import { Sticker, type StickerDef } from "./Stickers";
 import type { Theme } from "./themes";
 
 export function Reveal({ delay = 0, children, className }: { delay?: number; children: React.ReactNode; className?: string }) {
@@ -20,11 +20,11 @@ export function Reveal({ delay = 0, children, className }: { delay?: number; chi
   );
 }
 
-export function CardFrame({ theme, eyebrow, title, sticker, tape, children }: { theme: Theme; eyebrow: string; title: string; sticker?: StickerDef; tape?: string[]; children: React.ReactNode }) {
+export function CardFrame({ theme, eyebrow, title, sticker, children }: { theme: Theme; eyebrow: string; title: string; sticker?: StickerDef; children: React.ReactNode }) {
   return (
     <section
       aria-label={title}
-      className={`relative flex h-full w-full flex-col justify-between overflow-hidden px-[8cqw] pt-[20cqw] ${tape ? "pb-[18cqw]" : "pb-[9cqw]"}`}
+      className="relative flex h-full w-full flex-col justify-between overflow-hidden px-[8cqw] pb-[9cqw] pt-[20cqw]"
       style={{ background: theme.bg, color: theme.ink }}
     >
       <div aria-hidden className="drift pointer-events-none absolute -right-[30cqw] -top-[20cqw] h-[90cqw] w-[90cqw] rounded-full opacity-40 blur-[8cqw]" style={{ background: theme.glow }} />
@@ -35,7 +35,6 @@ export function CardFrame({ theme, eyebrow, title, sticker, tape, children }: { 
       </Reveal>
       <div className="relative flex flex-1 flex-col justify-center gap-[6cqw]">{children}</div>
       {sticker && <Sticker {...sticker} className="right-[5cqw] top-[21cqw] h-[22cqw] w-[22cqw] text-[4.2cqw]" />}
-      {tape && <Tape words={tape} className="-inset-x-[6cqw] bottom-[5cqw] -rotate-3 py-[2cqw] text-[4cqw]" />}
     </section>
   );
 }

@@ -48,10 +48,8 @@ body {
 @keyframes wobble { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg) scale(1.05); } }
 .float { animation: float 4.2s ease-in-out infinite alternate; }
 @keyframes float { from { transform: translateY(-10px); } to { transform: translateY(12px) rotate(2deg); } }
-.marquee { animation: marquee 22s linear infinite; }
-@keyframes marquee { to { transform: translateX(-50%); } }
 
 /* The blanket duration override above would make looping animations strobe, so switch them off instead. */
 @media (prefers-reduced-motion: reduce) {
-  .eq-bar, .drift, .bop, .wobble, .float, .marquee { animation: none !important; }
+  .eq-bar, .drift, .bop, .wobble, .float { animation: none !important; }
 }

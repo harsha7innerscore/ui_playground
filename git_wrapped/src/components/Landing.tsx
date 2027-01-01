@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { isValidUsername } from "@/lib/dates";
-import { Sticker, Tape } from "./Stickers";
+import { Sticker } from "./Stickers";
 
 const PREVIEW = [
   { bg: "linear-gradient(160deg,#fde68a,#fb923c)", label: "Commits", n: "1,423" },
@@ -106,7 +106,6 @@ export function Landing({ initialYear, maxYear }: { initialYear: number; maxYear
           </div>
         </div>
       </div>
-      <Tape words={["commits", "pull requests", "reviews", "your year, remixed"]} className="-inset-x-6 bottom-3 -rotate-1 py-2 text-sm" />
     </main>
   );
 }
