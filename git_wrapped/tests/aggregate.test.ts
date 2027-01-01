@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { aggregate, longestStreak, totalActivity } from "@/lib/aggregate";
 import { pickPersona } from "@/lib/personas";
-import { defaultYear, isValidUsername, parseYear } from "@/lib/dates";
+import { defaultYear, monthRanges, isValidUsername, parseYear } from "@/lib/dates";
 import { mockContributions } from "@/lib/mock";
 import type { RawContributions } from "@/lib/types";
 
@@ -100,6 +100,15 @@ describe("dates", () => {
   it("defaults to previous year in Jan/Feb", () => {
     expect(defaultYear(new Date("2026-01-15T00:00:00Z"))).toBe(2025);
     expect(defaultYear(new Date("2026-12-28T00:00:00Z"))).toBe(2026);
+  });
+  it("splits a year into months that stop at today", () => {
+    const full = monthRanges(2025, new Date("2026-06-01T00:00:00Z"));
+    expect(full).toHaveLength(12);
+    expect(full[0]).toEqual({ from: "2025-01-01T00:00:00.000Z", to: "2025-01-31T23:59:59.000Z" });
+    expect(full[11].to).toBe("2025-12-31T23:59:59.000Z");
+    const partial = monthRanges(2026, new Date("2026-03-10T12:00:00Z"));
+    expect(partial).toHaveLength(3);
+    expect(partial[2].to).toBe("2026-03-10T12:00:00.000Z");
   });
   it("validates usernames", () => {
     expect(isValidUsername("octocat")).toBe(true);

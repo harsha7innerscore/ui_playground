@@ -9,6 +9,14 @@ export function yearRange(year: number, now: Date = new Date()): { from: string;
   return { from: from.toISOString(), to: to.toISOString() };
 }
 
+/** Splits the year's range into non-overlapping months so detail pages can be fetched in parallel. */
+export function monthRanges(year: number, now: Date = new Date()): { from: string; to: string }[] {
+  const end = Date.parse(yearRange(year, now).to);
+  return Array.from({ length: 12 }, (_, m) => ({ start: Date.UTC(year, m, 1), next: Date.UTC(year, m + 1, 1) }))
+    .filter(({ start }) => start <= end)
+    .map(({ start, next }) => ({ from: new Date(start).toISOString(), to: new Date(Math.min(next - 1000, end)).toISOString() }));
+}
+
 export function isValidUsername(u: string): boolean {
   return /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i.test(u);
 }
