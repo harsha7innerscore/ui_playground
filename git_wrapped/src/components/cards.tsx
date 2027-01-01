@@ -23,6 +23,15 @@ const VIBE_BLURB: Record<string, string> = {
 
 const short = (repo: string) => repo.split("/")[1] ?? repo;
 
+function PartialNote({ data, theme }: { data: WrappedData; theme: Theme }) {
+  if (data.demo || data.privateNotice.restricted === 0) return null;
+  return (
+    <p className="text-[3.2cqw] font-medium" style={{ color: theme.muted }}>
+      Partial count: {nf.format(data.privateNotice.restricted)} private contributions aren&apos;t included.
+    </p>
+  );
+}
+
 function commitsTagline(d: WrappedData): string {
   if (d.commits.total < 10) return "Every big streak starts with a few small steps.";
   return `That's about ${d.commits.perWeek} commits every week.`;
@@ -69,6 +78,7 @@ export function buildCards(data: WrappedData): CardDef[] {
         <BigNumber value={d.commits.total} active={active} theme={theme} label={`commits in ${d.year}`} />
         <Reveal delay={0.5}><p className="text-[5.2cqw] font-semibold leading-snug">{commitsTagline(d)}</p></Reveal>
         <Reveal delay={0.7}><Chip theme={theme}>{d.commits.vibe}</Chip></Reveal>
+        <PartialNote data={d} theme={theme} />
       </CardFrame>
     ),
   });
@@ -115,6 +125,7 @@ export function buildCards(data: WrappedData): CardDef[] {
             <Stat theme={theme} delay={0.6} label="Median time to merge" value={formatHours(d.pullRequests.medianHoursToMerge)} />
           </div>
           <Reveal delay={0.8}><Chip theme={theme}>{d.pullRequests.vibe}</Chip></Reveal>
+          <PartialNote data={d} theme={theme} />
           {d.approximate && <p className="text-[3.2cqw] font-medium" style={{ color: theme.muted }}>Details based on a sample of your most recent PRs.</p>}
         </CardFrame>
       ),
@@ -171,6 +182,7 @@ export function buildCards(data: WrappedData): CardDef[] {
               </div>
             </Reveal>
             <Reveal delay={0.7}><p className="text-[4.6cqw] font-semibold">That&apos;s {r.perPr} review{r.perPr === 1 ? "" : "s"} for every PR you opened.</p></Reveal>
+            <PartialNote data={d} theme={theme} />
           </CardFrame>
         );
       },
@@ -273,6 +285,7 @@ export function buildCards(data: WrappedData): CardDef[] {
             </Reveal>
           ))}
         </div>
+        <PartialNote data={d} theme={theme} />
         <div className="relative z-20">{actions}</div>
       </CardFrame>
     ),

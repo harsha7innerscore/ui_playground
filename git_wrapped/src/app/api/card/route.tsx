@@ -17,6 +17,9 @@ function Stat({ label, value, size }: { label: string; value: number; size: numb
   );
 }
 
+const partialNote = (d: WrappedData) =>
+  !d.demo && d.privateNotice.restricted > 0 ? `Partial counts: ${nf.format(d.privateNotice.restricted)} private contributions not included` : "";
+
 function Header({ d, scale }: { d: WrappedData; scale: number }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 28 * scale }}>
@@ -58,7 +61,7 @@ export async function GET(req: Request) {
         <Stat label="Pull requests" value={d.pullRequests.total} size={240} />
         <Stat label="Reviews" value={d.reviews.total} size={240} />
       </div>
-      <div style={{ display: "flex", fontSize: 32, fontWeight: 600, color: "rgba(250,250,247,0.6)" }}>{d.demo ? "Demo data · " : ""}git wrapped</div>
+      <div style={{ display: "flex", fontSize: 32, fontWeight: 600, color: "rgba(250,250,247,0.6)" }}>{d.demo ? "Demo data · " : ""}{partialNote(d) || "git wrapped"}</div>
     </div>
   ) : (
     <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width, height, background: bg, padding: 64, color: "#fafaf7" }}>
@@ -71,6 +74,7 @@ export async function GET(req: Request) {
         <Stat label="Pull requests" value={d.pullRequests.total} size={130} />
         <Stat label="Reviews" value={d.reviews.total} size={130} />
       </div>
+      <div style={{ display: "flex", fontSize: 24, fontWeight: 600, color: "rgba(250,250,247,0.6)" }}>{partialNote(d) || "git wrapped"}</div>
     </div>
   );
 
