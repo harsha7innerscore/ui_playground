@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { aggregate, longestStreak, totalActivity } from "@/lib/aggregate";
+import { topLanguages } from "@/lib/languages";
 import { pickPersona } from "@/lib/personas";
 import { defaultYear, monthRanges, isValidUsername, parseYear } from "@/lib/dates";
 import { mockContributions } from "@/lib/mock";
@@ -78,6 +79,19 @@ describe("totalActivity", () => {
     const d = aggregate(base({ totals: { contributions: 40, commits: 0, pullRequests: 0, reviews: 0, restricted: 40 }, commitsByRepo: [], pullRequests: [], reviews: [] }));
     expect(totalActivity(d)).toBe(40);
   });
+});
+
+describe("topLanguages", () => {
+  const lang = (name: string, size: number) => ({ name, size, color: null });
+  it("weights by commits, not repository size, and skips markup", () => {
+    const out = topLanguages([
+      { repo: "a/huge", count: 1, languages: [lang("Python", 1_000_000)] },
+      { repo: "a/daily", count: 9, languages: [lang("TypeScript", 10), lang("CSS", 500)] },
+    ]);
+    expect(out.map((l) => l.name)).toEqual(["TypeScript", "Python"]);
+    expect(out[0].share).toBeCloseTo(0.9);
+  });
+  it("is empty without language data", () => expect(topLanguages([{ repo: "a/b", count: 3 }])).toEqual([]));
 });
 
 describe("pickPersona", () => {

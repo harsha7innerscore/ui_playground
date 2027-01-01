@@ -20,6 +20,7 @@ export const THEMES = {
   reviews: light("linear-gradient(165deg,#a7f3d0 0%,#22d3ee 100%)", "#22d3ee"),
   vibe: light("linear-gradient(165deg,#fecaca 0%,#f87171 100%)", "#f87171"),
   repos: light("linear-gradient(165deg,#fef08a 0%,#a3e635 100%)", "#a3e635"),
+  languages: dark("linear-gradient(165deg,#111827 0%,#0f766e 100%)", "#2dd4bf"),
   persona: dark("linear-gradient(165deg,#1e1b4b 0%,#581c87 100%)", "#a855f7"),
   summary: dark("linear-gradient(165deg,#0b0b0f 0%,#052e1a 100%)", "#22c55e"),
 } satisfies Record<string, Theme>;

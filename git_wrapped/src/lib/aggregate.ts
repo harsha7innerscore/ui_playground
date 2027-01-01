@@ -1,3 +1,4 @@
+import { topLanguages } from "./languages";
 import { commitVibe, pickPersona, prVibe, reviewVibe } from "./personas";
 import type { RawContributions, TopRepo, WrappedData } from "./types";
 
@@ -130,6 +131,7 @@ export function aggregate(raw: RawContributions, opts: { demo?: boolean } = {}):
       vibe: reviewVibe(reviewTotal, split.approved, split.changesRequested, commentedScaled),
     },
     topRepos,
+    languages: topLanguages(raw.commitsByRepo),
     privateNotice: { restricted: totals.restricted },
   };
   return { ...data, persona: pickPersona(data) };

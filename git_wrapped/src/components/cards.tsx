@@ -236,6 +236,37 @@ export function buildCards(data: WrappedData): CardDef[] {
     });
   }
 
+  if (data.languages.length > 0) {
+    cards.push({
+      id: "languages",
+      title: "Languages",
+      theme: "languages",
+      render: ({ theme, data: d }) => (
+        <CardFrame theme={theme} eyebrow="Languages" title="Your coding languages">
+          <Reveal delay={0.1}>
+            <p className="num text-[15cqw]" style={{ lineHeight: 0.95 }}>{d.languages[0].name}</p>
+            <p className="mt-[2cqw] text-[4.6cqw] font-semibold" style={{ color: theme.muted }}>was your main language</p>
+          </Reveal>
+          <ul className="grid gap-[4cqw]">
+            {d.languages.map((l, i) => (
+              <li key={l.name}>
+                <Reveal delay={0.25 + i * 0.1}>
+                  <div className="flex items-baseline justify-between text-[4.4cqw] font-bold">
+                    <span>{l.name}</span>
+                    <span className="num text-[5.4cqw]">{pct(l.share)}</span>
+                  </div>
+                  <div aria-hidden className="mt-[1.5cqw] h-[3cqw] overflow-hidden rounded-full" style={{ background: theme.track }}>
+                    <div className="grow-x h-full rounded-full" style={{ width: `${Math.max(2, l.share * 100)}%`, background: l.color, animationDelay: `${0.35 + i * 0.1}s` }} />
+                  </div>
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        </CardFrame>
+      ),
+    });
+  }
+
   cards.push({
     id: "persona",
     title: "Persona",

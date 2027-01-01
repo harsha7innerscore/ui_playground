@@ -40,7 +40,7 @@ query($login: String!, $from: DateTime!, $to: DateTime!) {
       restrictedContributionsCount
       contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } }
       commitContributionsByRepository(maxRepositories: 100) {
-        repository { nameWithOwner }
+        repository { nameWithOwner languages(first: 10, orderBy: { field: SIZE, direction: DESC }) { edges { size node { name color } } } }
         contributions { totalCount }
       }
     }
@@ -78,7 +78,7 @@ interface Collection {
   totalPullRequestReviewContributions: number;
   restrictedContributionsCount: number;
   contributionCalendar: { totalContributions: number; weeks: { contributionDays: { date: string; contributionCount: number }[] }[] };
-  commitContributionsByRepository: { repository: { nameWithOwner: string }; contributions: { totalCount: number } }[];
+  commitContributionsByRepository: { repository: { nameWithOwner: string; languages: { edges: { size: number; node: { name: string; color: string | null } }[] } }; contributions: { totalCount: number } }[];
 }
 
 const mapPr = (n: PrNode): RawPullRequest => ({
@@ -154,7 +154,11 @@ export async function fetchContributions(login: string, year: number, token: str
       restricted: col.restrictedContributionsCount,
     },
     calendar: col.contributionCalendar.weeks.flatMap((w) => w.contributionDays.map((d) => ({ date: d.date, count: d.contributionCount }))),
-    commitsByRepo: col.commitContributionsByRepository.map((r) => ({ repo: r.repository.nameWithOwner, count: r.contributions.totalCount })),
+    commitsByRepo: col.commitContributionsByRepository.map((r) => ({
+      repo: r.repository.nameWithOwner,
+      count: r.contributions.totalCount,
+      languages: r.repository.languages.edges.map((e) => ({ name: e.node.name, color: e.node.color, size: e.size })),
+    })),
     pullRequests,
     reviews,
   };
