@@ -34,7 +34,8 @@ export function useSoundtrack(track: number) {
     if (!ref.current) return;
     ref.current.track = track;
     ref.current.whoosh();
-    navigator.vibrate?.(12);
+    // Browsers reject vibration until the page has been tapped.
+    if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(12);
   }, [track]);
 
   const toggle = useCallback(() => {
